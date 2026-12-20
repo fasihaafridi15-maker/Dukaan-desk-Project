@@ -1,0 +1,43 @@
+{
+  "name": "dukaandesk-backend",
+  "version": "0.3.0",
+  "private": true,
+  "description": "DukaanDesk Phase 2C backend: Express + MySQL API with owner authentication",
+  "main": "src/server.js",
+  "type": "commonjs",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "migrate:status": "node scripts/migrate.js --status",
+    "seed:demo": "node scripts/seed-demo.js --yes",
+    "docs:api": "node scripts/generate-api-docs.js",
+    "test": "node --test --test-concurrency=1 --test-timeout=180000 tests/*.test.js",
+    "owner:create": "node scripts/owner-admin.js create",
+    "owner:admin": "node scripts/owner-admin.js"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
+    "express-rate-limit": "^8.7.5",
+    "express-session": "^1.19.0",
+    "helmet": "^8.3.0",
+    "mysql2": "^3.26.1",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "cookie-signature": "^1.2.2"
+  },
+  "overrides": {
+    "express-mysql-session": {
+      "mysql2": "$mysql2"
+    }
+  }
+}

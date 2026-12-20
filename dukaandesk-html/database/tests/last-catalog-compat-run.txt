@@ -1,0 +1,12 @@
+PASS  all catalogue SQL accepted by the schema
+PASS  62 products loaded
+PASS  catalogue count matches (62)
+PASS  one inventory row per product
+PASS  total stock equals Phase 1 total (796)
+PASS  7 categories all used, none missing
+PASS  every product has an image row
+PASS  all 62 products are visible in the public view
+PASS  no product has cost >= price
+PASS  every stored image path exists on disk under the project
+PASS  stock ledger agrees with stock after loading
+catalog-compat: ALL PASSED

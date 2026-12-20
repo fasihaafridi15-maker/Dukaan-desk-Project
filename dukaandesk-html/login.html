@@ -1,0 +1,11 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in — DukaanDesk</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"></head>
+<body><div class="au"><section class="au-vis"><div class="ascii-wrap"><canvas class="ascii" id="ascii"></canvas></div><a href="index.html" class="logo">Dukaan<i>Desk</i></a><h2>Welcome back to your <em>dukaan.</em></h2><div class="au-tiles" id="tiles" aria-hidden="true"></div><p class="au-quote"><b>Al-Noor Collection, Hyderabad.</b> A fictional shop used throughout this prototype to show orders, stock and sales in one workspace.</p></section>
+<main class="au-form"><form class="au-box" id="form" novalidate><div><h1>Sign in</h1><p>Open your shop workspace.</p></div><div class="au-alert" id="formErr" role="alert" hidden></div>
+<div class="field"><label for="email">Email</label><input id="email" type="email" autocomplete="email"><span class="err" id="email-e" role="alert"></span></div>
+<div class="field"><label for="password">Password</label><div class="pw"><input id="password" type="password" autocomplete="current-password"><button type="button" id="toggle" aria-label="Show password" aria-pressed="false">Show</button></div><span class="err" id="password-e" role="alert"></span></div>
+<div class="au-row"><label><input type="checkbox" id="remember" checked> Remember me</label><button type="button" class="link" id="forgot">Forgot password?</button></div>
+<button class="btn btn--blue">Sign in</button>
+<div class="au-demo"><span>Trying the prototype?</span><button type="button" class="link" id="demo">Fill demo account</button></div>
+<p class="note">New to DukaanDesk? <a class="link" href="register.html">Create your shop account</a>. Prototype only: there is no real authentication.</p></form></main></div>
+<script src="js/catalog.js"></script><script src="js/common.js"></script><script src="js/effects.js"></script><script src="js/auth.js"></script></body></html>

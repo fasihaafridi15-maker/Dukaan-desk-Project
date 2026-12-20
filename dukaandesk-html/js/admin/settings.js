@@ -1,0 +1,14 @@
+Admin.views.settings = function () {
+  const S = DB.shop, f = (k, l, t = 'text') => `<label class="field" for="s_${k}">${l}<input id="s_${k}" type="${t}" value="${esc(S[k])}"></label>`, theme = document.documentElement.dataset.theme;
+  Admin.main.innerHTML = Admin.head('Settings', 'Stored in this browser only') + `<form id="sf" novalidate><div class="set-grid">
+    <section class="panel"><h2>Shop profile</h2><div class="form">${f('name', 'Shop name')}${f('address', 'Address')}<div class="form two">${f('city', 'City')}${f('hours', 'Opening hours')}</div></div></section>
+    <section class="panel"><h2>Owner profile</h2><div class="form">${f('owner', 'Owner name')}${f('phone', 'Mobile')}${f('email', 'Email', 'email')}</div></section>
+    <section class="panel"><h2>Store information</h2><div class="form"><div class="form two">${f('deliveryFee', 'Delivery fee (Rs.)', 'number')}${f('freeOver', 'Free delivery over (Rs.)', 'number')}</div><p class="note" style="margin:0">Payment: Cash on Delivery. Estimated delivery 3 to 5 working days. Used on the storefront cart and checkout.</p></div></section>
+    <section class="panel"><h2>Preferences</h2><div class="form"><label class="field" for="s_theme">Appearance<select id="s_theme"><option value="light"${theme === 'light' ? ' selected' : ''}>Light</option><option value="dark"${theme === 'dark' ? ' selected' : ''}>Dark</option></select></label><p class="note" style="margin:0">Currency: Pakistani Rupee (PKR) · Language: English</p></div></section></div>
+    <div class="row" style="margin-top:var(--s5)"><button class="btn btn--blue">Save changes</button><button type="button" class="btn btn--ghost" id="reset">Reset demo data</button></div><p class="err" id="serr" role="alert"></p></form>`;
+  $('#s_theme').onchange = e => Admin.theme(e.target.value);
+  $('#sf').onsubmit = e => { e.preventDefault(); const v = k => $('#s_' + k).value.trim(), err = m => $('#serr').textContent = m;
+    if (v('name').length < 3 || v('owner').length < 3) return err('Shop name and owner name are required.'); if (!isPkMobile(v('phone'))) return err('Enter a mobile like 0300-1234567.'); if (!/^\S+@\S+\.\S+$/.test(v('email'))) return err('Enter a valid email.'); if (!(+v('deliveryFee') >= 0) || !(+v('freeOver') >= 0)) return err('Delivery amounts cannot be negative.');
+    Object.assign(DB.shop, { name: v('name'), address: v('address'), city: v('city'), hours: v('hours'), owner: v('owner'), phone: fmtPhone(v('phone')), email: v('email'), deliveryFee: +v('deliveryFee'), freeOver: +v('freeOver') }); save(); err(''); toast('Settings saved'); Admin.sidebar(); };
+  $('#reset').onclick = () => confirmBox('Reset demo data?', 'Products, orders, sales, expenses and settings return to the original demo data. DeskAI conversations and the cart are cleared too.', 'Reset', () => { resetDemo(); location.hash = '#/dashboard'; location.reload(); });
+};

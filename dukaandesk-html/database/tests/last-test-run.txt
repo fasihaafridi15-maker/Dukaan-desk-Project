@@ -1,0 +1,334 @@
+
+== 0. Applied migrations 000-007 are unchanged
+  PASS  000-007 match recorded checksums
+
+== 1-3. Fresh install, migration tracking, repeated execution
+  PASS  fresh install: all migrations applied
+  PASS  22 base tables created
+  PASS  10 views created
+  PASS  11 migrations recorded
+  PASS  every migration has a checksum
+  PASS  stored checksums equal the files' SHA-256
+  PASS  second run applies nothing
+  PASS  repeat run leaves tracking table unchanged
+  PASS  --status shows nothing pending
+  PASS  edited applied migration is detected and refused
+  PASS  original 000-007 installs on its own
+  PASS  (old state) sequence still has the buggy value
+  PASS  upgrade 007 -> 010 succeeds
+  PASS  (upgraded) order counter corrected
+  PASS  (upgraded) 000-007 checksums backfilled
+
+== 7-8. Sequence counters and shop_settings
+  PASS  order counter last number = 1042 (Phase 1 last: DD-1042)
+  PASS  sale counter last number = 310
+  PASS  purchase counter last number = 104
+  PASS  shop_settings row exists after install
+  PASS  shop name is Al-Noor Collection
+  PASS  default delivery rule 250 / free at 5000
+  PASS  shop_settings row cannot be deleted
+  PASS  second shop_settings row refused
+  PASS  shop_settings row can be edited
+  PASS  edit kept exactly one row
+  PASS  unknown sequence name is an error
+  PASS  public shop view returns one row
+
+== Fixtures
+  PASS  inventory rows were created automatically for 5 products
+  PASS  new products start at stock 0
+  PASS  opening stock via sp_set_stock (p1=10)
+  PASS  opening stock p2=10
+  PASS  opening stock p3=3
+  PASS  opening stock p4=5, p5=5
+
+== 4-6. Foreign keys, unique constraints, CHECK constraints
+  PASS  FK: product with unknown category
+  PASS  FK: order item for unknown order
+  PASS  FK: movement for unknown product
+  PASS  FK: cannot delete a category that has products
+  PASS  unique: duplicate SKU
+  PASS  unique: duplicate category name
+  PASS  unique: duplicate supplier name
+  PASS  CHECK: price must be above zero
+  PASS  CHECK: negative cost refused
+  PASS  CHECK: invalid product status
+  PASS  negative stock cannot be written directly
+  PASS  CHECK: ledger quantity_after cannot be negative
+  PASS  CHECK: inventory.quantity >= 0 (insert path)
+  PASS  CHECK: bad customer phone format
+  PASS  CHECK: supplier phone letters refused
+  PASS  CHECK: expense amount must be positive
+  PASS  CHECK: impossible expense date refused
+  PASS  CHECK: plaintext password cannot be stored
+  PASS  CHECK: bcrypt with weak cost 4 refused
+  PASS  CHECK: malformed user email
+  PASS  CHECK: role other than owner refused
+  PASS  CHECK: order total must equal subtotal+fee
+  PASS  CHECK: order token must be 32 hex characters
+  PASS  CHECK: completed order needs completed_at
+  PASS  CHECK: ledger row with zero change refused
+  PASS  CHECK: order movement must reference an order
+  PASS  owner account created with a bcrypt-format hash
+  PASS  owner email stored lower-case
+  PASS  unique: only ONE active owner allowed
+  PASS  after deactivating the owner a replacement is allowed
+  PASS  exactly one active owner
+
+== Owner login counters (supports Phase 2B lockout)
+  PASS  4 failures: counted, not locked
+  PASS  5th failure locks the account
+  PASS  lock lasts about 15 minutes
+  PASS  successful login resets counter and lock
+
+== 7/10. Orders: placement, server-side prices, sequence numbers
+  PASS  first online order is DD-1043 (no skipped number)
+  PASS  public token is 32 hex characters
+  PASS  subtotal 3000 + fee 250 = 3250 (server-calculated)
+  PASS  stock 10 -> 9 after the order
+  PASS  order item snapshot holds price, cost and name
+  PASS  status history has the creation entry
+  PASS  second order is DD-1044
+  PASS  duplicate product lines merged (3 + 1 lines)
+  PASS  order of 3x3000 + 2500 = 11500 ships free (>= 5000)
+  PASS  returning customer is found by phone, no duplicate
+  PASS  unknown product refused
+  PASS  draft product cannot be ordered
+  PASS  archived product cannot be ordered
+  PASS  more than the stock refused
+  PASS  zero quantity refused
+  PASS  negative quantity refused
+  PASS  text quantity refused
+  PASS  empty item list refused
+  PASS  items that are not a list refused
+  PASS  client-supplied price is ignored/not accepted as a field
+  PASS  bad phone refused
+  PASS  short name refused
+  PASS  bad email refused
+  PASS  failed orders left stock unchanged (p1: 10-1-3=6)
+  PASS  failed attempts did not consume order numbers (next is DD-1045)
+  PASS  owner can create an order for a customer (sp_owner_place_order)
+  PASS  owner-created order is tagged 'owner'
+
+== 10-11. Cancellation restores stock exactly once; approved status rules
+  PASS  pending -> cancelled allowed
+  PASS  stock restored by exactly 1
+  PASS  cancel recorded with timestamp and reason
+  PASS  one 'order_cancel' ledger row for that order
+  PASS  history shows pending -> cancelled
+  PASS  DUPLICATE cancel is refused
+  PASS  duplicate cancel did not change stock
+  PASS  cancelled order cannot be re-opened (procedure)
+  PASS  cancelled order cannot be re-opened (direct SQL)
+  PASS  second cancel ledger row refused by the database
+  PASS  pending -> completed directly is not allowed
+  PASS  pending -> processing
+  PASS  processing -> pending not allowed
+  PASS  processing -> completed
+  PASS  completed order cannot be cancelled
+  PASS  completed order cannot go back (direct SQL)
+  PASS  unknown order id
+  PASS  order totals cannot be edited after placing
+  PASS  customer details on an order are frozen
+  PASS  orders cannot be deleted
+  PASS  order items are read-only
+  PASS  order items cannot be deleted
+  PASS  order history cannot be rewritten
+  PASS  customer with orders cannot be deleted
+  PASS  product with order history cannot be deleted
+  PASS  later product edit allowed...
+  PASS  ...and the old order snapshot is untouched
+  PASS  integrity checks clean after orders and cancellation
+
+== 9. Inventory consistency
+  PASS  direct UPDATE of stock without a ledger row is refused
+  PASS  ledger rows cannot be edited
+  PASS  ledger rows cannot be deleted
+  PASS  adjust below zero refused
+  PASS  adjust needs a reason
+  PASS  adjust by zero refused
+  PASS  adjust unknown product
+  PASS  adjust -1 with a reason
+  PASS  set_stock to the same number refused
+  PASS  reorder level can change without a ledger row
+  PASS  running ledger total equals stock for every product
+  PASS  every ledger row's quantity_after matches the running sum
+  PASS  low-stock view lists low and out items
+  PASS  integrity checks clean after manual adjustments
+
+== 12. Sales and voiding
+  PASS  first walk-in sale is S-311
+  PASS  sale total calculated by the server (2 x 800)
+  PASS  stock for lipstick dropped by 2
+  PASS  sale of more than stock refused
+  PASS  unknown payment method refused
+  PASS  sale dated in the future refused
+  PASS  void needs a reason
+  PASS  void the sale
+  PASS  voiding restored the stock exactly (back to before the sale)
+  PASS  the sale and its items are still on record
+  PASS  DUPLICATE void is refused
+  PASS  duplicate void did not restore stock again
+  PASS  exactly one sale_void ledger row
+  PASS  second void ledger row refused by the database
+  PASS  a sale cannot be edited
+  PASS  a sale cannot be deleted
+  PASS  sale items are read-only
+  PASS  unknown sale
+  PASS  integrity checks clean after sales and void
+
+== 13. Purchases and linked expenses
+  PASS  first purchase is PO-105
+  PASS  purchase total = 10x400 + 2x1800 = 7600
+  PASS  stock added by the purchase (lipstick +10)
+  PASS  linked expense created with the same amount and the stock-purchase category
+  PASS  inactive supplier refused
+  PASS  unknown supplier refused
+  PASS  archived product cannot be purchased
+  PASS  same product twice in one purchase refused
+  PASS  purchase with zero total refused
+  PASS  negative unit cost refused
+  PASS  future-dated purchase refused
+  PASS  failed purchases changed nothing (1 purchase, 1 expense linked)
+  PASS  purchase expense amount cannot be edited
+  PASS  purchase expense cannot be deleted
+  PASS  purchase cannot be edited
+  PASS  purchase cannot be deleted
+  PASS  purchase items read-only
+  PASS  one expense per purchase (unique)
+  PASS  a purchase expense must use the stock category
+  PASS  ordinary expense can be created, edited and deleted
+  PASS  integrity checks clean after purchases
+
+== Concurrency: parallel requests
+product_id	quantity
+2	3
+  PASS  6 parallel orders for 3 units: exactly 3 succeeded
+  PASS  stock ended at 0, never negative
+  PASS  parallel orders got 3 distinct order numbers
+  PASS  6 parallel cancels of one order: exactly 1 succeeded
+  PASS  stock restored exactly once (+1)
+  PASS  6 parallel voids of one sale: exactly 1 succeeded
+  PASS  stock restored exactly once after parallel voids
+  PASS  integrity checks clean after concurrency tests
+
+== 15. Public data exposure and private data separation (real MySQL accounts)
+  PASS  setup-db-users.sh created the two accounts
+  PASS  setup-db-users.sh is safe to run twice
+  PASS  setup-db-users.sh refuses a weak password
+ -- public account
+  PASS  public can read active products
+  PASS  only the 3 ACTIVE products are public (draft and archived hidden)
+  PASS  no public view has a cost, hash or token column
+  PASS  public can read categories, images, shop info
+  PASS  public cannot read product cost
+  PASS  public cannot read products table
+  PASS  public cannot read customers (phones/addresses)
+  PASS  public cannot read orders
+  PASS  public cannot read users / password hashes
+  PASS  public cannot read sessions
+  PASS  public cannot read audit logs
+  PASS  public cannot read inventory ledger
+  PASS  public cannot write products
+  PASS  public cannot delete anything
+  PASS  public cannot change order status
+  PASS  public cannot record sales or purchases or stock
+  PASS  public cannot adjust stock
+  PASS  public cannot create an owner
+  PASS  public cannot read financial reports
+  PASS  public CAN place an order through the procedure (no table access needed)
+  PASS  confirmation by secret token shows that buyer's own order
+  PASS  confirmation shows no other customer's data
+  PASS  guessing the order number returns nothing
+  PASS  numeric id lookup returns nothing
+  PASS  SQL-injection string as token returns nothing
+  PASS  well-formed but unknown token returns nothing
+  PASS  SQL-injection in customer name did not run (orders table still exists)
+  PASS  injection text stored as plain data
+ -- owner account
+  PASS  owner can read cost and customers
+  PASS  owner can edit products
+  PASS  owner product insert auto-creates inventory
+  PASS  (inventory row created for the owner-added product)
+  PASS  owner can change reorder level
+  PASS  owner cannot UPDATE stock quantity directly
+  PASS  owner can adjust stock through the procedure
+  PASS  owner can change order status through the procedure
+  PASS  owner can run the financial summary
+  PASS  owner can write audit log rows
+  PASS  owner cannot UPDATE audit log
+  PASS  owner cannot DELETE audit log
+  PASS  owner cannot DELETE orders
+  PASS  owner cannot DELETE sales
+  PASS  owner cannot touch the stock ledger
+  PASS  owner cannot change order status by direct UPDATE
+  PASS  owner cannot change their role
+  PASS  owner cannot create more owners
+  PASS  owner cannot run sp_create_owner
+  PASS  owner cannot change the schema
+  PASS  owner cannot create tables
+  PASS  owner cannot delete shop settings
+
+== 14. Reporting calculations (separate disposable database, hand-computed expectations)
+product_id	quantity
+1	20
+product_id	quantity
+2	20
+product_id	quantity
+3	20
+  PASS  non-cancelled order value = A 3250 + B 2750 (cancelled C excluded)
+  PASS  open (pending/processing) order value = B only
+  PASS  item revenue = completed A 3000 + walk-in 1600 (pending, cancelled, voided excluded)
+  PASS  online item revenue counts completed orders only
+  PASS  walk-in revenue excludes the voided sale
+  PASS  delivery fees reported separately (completed A only)
+  PASS  COGS from cost snapshots (1800 + 2x400)
+  PASS  gross profit = item revenue - COGS
+  PASS  operating expenses exclude the stock purchase
+  PASS  stock purchases shown separately
+  PASS  net profit = gross profit - operating expenses only
+  PASS  net profit incl. delivery fees (labelled separately)
+  PASS  cash in = completed order total incl. delivery + walk-in
+  PASS  cash out includes stock purchase
+  PASS  net cash flow
+  PASS  revenue ledger has 2 rows (completed order + live walk-in sale)
+  PASS  pending order is NOT in the revenue ledger
+  PASS  order-value ledger has 2 rows (A, B)
+  PASS  best sellers: lipstick 2 units, lawn 1 unit (voided sale excluded)
+  PASS  expense ledger flags exactly one stock purchase
+  PASS  a range with no activity reports 0 revenue and 0 cash flow
+  PASS  reversed date range refused
+  PASS  inventory valuation view: lawn 19 units at cost
+  PASS  integrity checks clean in the reporting database
+
+== Integrity checks can actually detect damage (negative test on a disposable database)
+  PASS  baseline is clean before sabotage
+  PASS  detects stock changed behind the ledger's back
+  PASS  detects a missing shop_settings row
+
+== Backup and restore (disposable source and disposable restore target)
+  PASS  mysqldump of the source database succeeded
+  PASS  dump restored into a new database
+  PASS  restored tables have identical checksums to the source
+  PASS  restored database has all procedures
+  PASS  restored database has all triggers
+  PASS  integrity checks clean on the restored database
+  PASS  restored database keeps working: next order number is DD-1044
+  PASS  restored triggers still enforce rules
+
+== 16. Test isolation from the real database
+  PASS  safe_name() rejects 'dukaandesk'
+  PASS  safe_name() accepts a disposable name
+  PASS  safe_name() rejects names with extra text
+  PASS  all 6 databases created in this run used the disposable-name pattern
+  PASS  real 'dukaandesk' database: table list, update times and row counts identical before and after this run
+
+== NOT TESTED in this environment
+  NOT TESTED  Windows / MySQL Workbench / Git Bash execution  (tests ran on Linux with MySQL 8.0 only)
+  NOT TESTED  MySQL 8.4 and MySQL 9  (only MySQL 8.0.46-0ubuntu0.24.04.5 was available)
+  NOT TESTED  replication / replica servers  (single server only (binary logging was ON, as in MySQL 8 defaults, and triggers were created as root))
+  NOT TESTED  behaviour when the server's default time zone is not UTC  (all sessions here used SET time_zone='+00:00'; the Phase 2B connection must do the same)
+  NOT TESTED  scheduled/automatic backups  (none are configured by this project; only the manual dump/restore procedure was tested)
+  NOT TESTED  non-strict sql_mode  (tests ran in MySQL 8 default strict mode, which Phase 2B must keep)
+
+==================================================
+RESULT: 279 passed, 0 failed, 6 not tested

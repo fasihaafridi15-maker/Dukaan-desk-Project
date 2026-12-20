@@ -1,0 +1,10 @@
+(function () {
+  let q = '', cat = 'All';
+  const rowsHtml = () => DB.products.filter(p => (cat === 'All' || p.category === cat) && (p.name + p.sku).toLowerCase().includes(q.toLowerCase())).map(p => `<tr><td><div class="row" style="flex-wrap:nowrap">${img(p.image, p.name, 'pimg')}<span style="max-width:260px">${esc(p.name)}</span></div></td><td>${esc(p.sku)}</td><td>${esc(p.category)}</td><td class="num">${pkr(p.price)}</td><td class="num">${p.stock} ${stockState(p) !== 'OK' ? `<span class="tag ${stockState(p)}">${stockState(p)}</span>` : ''}</td><td><span class="tag ${p.status}">${p.status}</span></td><td><div class="row" style="flex-wrap:nowrap"><button class="btn btn--ghost btn--sm" data-edit="${p.id}">Edit</button><button class="btn btn--ghost btn--sm" data-del="${p.id}">Delete</button></div></td></tr>`);
+  const list = () => $('#list').innerHTML = Admin.table(['Product', 'SKU', 'Category', '#Price', '#Stock', 'Status', ''], rowsHtml(), 'No products found. Change the search or add a new product.');
+  Admin.views.products = function () {
+    Admin.main.innerHTML = Admin.head('Products', `${DB.products.length} products · ${DB.products.filter(p => p.status === 'Active').length} active on your storefront`, '<button class="btn btn--blue" id="add">Add product</button>') + `<div class="bar"><input type="search" id="q" placeholder="Search name or SKU" aria-label="Search products" value="${esc(q)}"></div><div class="seg-wrap"><div id="seg"></div></div><div id="list"></div>`;
+    rubber($('#seg'), ['All', ...CATS], cat, c => { cat = c; list(); }, 'light'); list(); $('#add').onclick = () => Forms.product(); $('#q').oninput = e => { q = e.target.value; list(); };
+    Admin.main.onclick = e => { const ed = e.target.closest('[data-edit]'), d = e.target.closest('[data-del]'); if (ed) Forms.product(prod(ed.dataset.edit)); if (d) { const p = prod(d.dataset.del); confirmBox('Delete this product?', `${p.name} will be removed from your shop and storefront.`, 'Delete', () => { DB.products = DB.products.filter(x => x.id !== p.id); save(); toast('Product deleted'); Admin.render(); }); } };
+  };
+})();

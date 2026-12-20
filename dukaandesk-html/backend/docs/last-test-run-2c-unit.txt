@@ -1,0 +1,451 @@
+TAP version 13
+# Subtest: password policy (server-side)
+    # Subtest: accepts a long mixed password
+    ok 1 - accepts a long mixed password
+      ---
+      duration_ms: 1.616258
+      type: 'test'
+      ...
+    # Subtest: rejects short, empty, non-string
+    ok 2 - rejects short, empty, non-string
+      ---
+      duration_ms: 0.34634
+      type: 'test'
+      ...
+    # Subtest: rejects letters-only and digits-only
+    ok 3 - rejects letters-only and digits-only
+      ---
+      duration_ms: 0.130643
+      type: 'test'
+      ...
+    # Subtest: rejects common/guessable and repetitive passwords
+    ok 4 - rejects common/guessable and repetitive passwords
+      ---
+      duration_ms: 0.138149
+      type: 'test'
+      ...
+    # Subtest: rejects passwords over 72 bytes (bcrypt limit), counting bytes not characters
+    ok 5 - rejects passwords over 72 bytes (bcrypt limit), counting bytes not characters
+      ---
+      duration_ms: 0.093305
+      type: 'test'
+      ...
+    # Subtest: rejects control characters
+    ok 6 - rejects control characters
+      ---
+      duration_ms: 0.10128
+      type: 'test'
+      ...
+    # Subtest: rejects passwords containing the email name or display name
+    ok 7 - rejects passwords containing the email name or display name
+      ---
+      duration_ms: 0.156661
+      type: 'test'
+      ...
+    # Subtest: never repeats the password in its messages
+    ok 8 - never repeats the password in its messages
+      ---
+      duration_ms: 0.160355
+      type: 'test'
+      ...
+    1..8
+ok 1 - password policy (server-side)
+  ---
+  duration_ms: 3.644121
+  type: 'suite'
+  ...
+# Subtest: password service (bcrypt wrapper)
+    # Subtest: hashes with the configured cost and verifies through the library
+    ok 1 - hashes with the configured cost and verifies through the library
+      ---
+      duration_ms: 0.747418
+      type: 'test'
+      ...
+    # Subtest: a library error counts as "no match", never a crash or a pass
+    ok 2 - a library error counts as "no match", never a crash or a pass
+      ---
+      duration_ms: 0.641802
+      type: 'test'
+      ...
+    # Subtest: refuses passwords longer than 72 bytes even if the library (which truncates) says they match
+    ok 3 - refuses passwords longer than 72 bytes even if the library (which truncates) says they match
+      ---
+      duration_ms: 0.130494
+      type: 'test'
+      ...
+    # Subtest: the dummy hash is computed once, from random data, at the configured cost
+    ok 4 - the dummy hash is computed once, from random data, at the configured cost
+      ---
+      duration_ms: 0.181457
+      type: 'test'
+      ...
+    1..4
+ok 2 - password service (bcrypt wrapper)
+  ---
+  duration_ms: 1.873649
+  type: 'suite'
+  ...
+# Subtest: CSRF middleware
+    # Subtest: tokens are 64 hex chars (256 bits) and unique
+    ok 1 - tokens are 64 hex chars (256 bits) and unique
+      ---
+      duration_ms: 0.127138
+      type: 'test'
+      ...
+    # Subtest: safe methods pass without a token
+    ok 2 - safe methods pass without a token
+      ---
+      duration_ms: 0.227137
+      type: 'test'
+      ...
+    # Subtest: accepts the right token
+    ok 3 - accepts the right token
+      ---
+      duration_ms: 0.156849
+      type: 'test'
+      ...
+    # Subtest: rejects missing, wrong, truncated and padded tokens (403)
+    ok 4 - rejects missing, wrong, truncated and padded tokens (403)
+      ---
+      duration_ms: 0.288948
+      type: 'test'
+      ...
+    # Subtest: fails closed when the session has no usable token
+    ok 5 - fails closed when the session has no usable token
+      ---
+      duration_ms: 0.192288
+      type: 'test'
+      ...
+    # Subtest: checks Origin: allow-list and same origin pass, everything else is refused
+    ok 6 - checks Origin: allow-list and same origin pass, everything else is refused
+      ---
+      duration_ms: 0.121303
+      type: 'test'
+      ...
+    # Subtest: without an Origin header, a cross-site Sec-Fetch-Site is refused; same-origin and non-browser clients pass
+    ok 7 - without an Origin header, a cross-site Sec-Fetch-Site is refused; same-origin and non-browser clients pass
+      ---
+      duration_ms: 0.141974
+      type: 'test'
+      ...
+    # Subtest: safeEqual is length-safe
+    ok 8 - safeEqual is length-safe
+      ---
+      duration_ms: 0.051425
+      type: 'test'
+      ...
+    1..8
+ok 3 - CSRF middleware
+  ---
+  duration_ms: 1.440373
+  type: 'suite'
+  ...
+# Subtest: JSON-only bodies
+    # Subtest: refuses a non-JSON body on POST/PUT/PATCH (415)
+    ok 1 - refuses a non-JSON body on POST/PUT/PATCH (415)
+      ---
+      duration_ms: 1.009301
+      type: 'test'
+      ...
+    # Subtest: allows JSON, empty bodies and safe methods
+    ok 2 - allows JSON, empty bodies and safe methods
+      ---
+      duration_ms: 0.123289
+      type: 'test'
+      ...
+    1..2
+ok 4 - JSON-only bodies
+  ---
+  duration_ms: 1.247502
+  type: 'suite'
+  ...
+# Subtest: owner guard
+    # Subtest: lets a valid owner session through and exposes only id, email and display name
+    ok 1 - lets a valid owner session through and exposes only id, email and display name
+      ---
+      duration_ms: 1.215152
+      type: 'test'
+      ...
+    # Subtest: 401 for no session, no owner id, bad owner ids and no authentication time (without touching the database)
+    ok 2 - 401 for no session, no owner id, bad owner ids and no authentication time (without touching the database)
+      ---
+      duration_ms: 0.420074
+      type: 'test'
+      ...
+    # Subtest: 401 and destroys a session older than the 12 hour absolute limit
+    ok 3 - 401 and destroys a session older than the 12 hour absolute limit
+      ---
+      duration_ms: 0.475921
+      type: 'test'
+      ...
+    # Subtest: 401 and destroys the session for an unknown, deactivated or non-owner user
+    ok 4 - 401 and destroys the session for an unknown, deactivated or non-owner user
+      ---
+      duration_ms: 0.516752
+      type: 'test'
+      ...
+    # Subtest: 401 and destroys a session created before the last password change
+    ok 5 - 401 and destroys a session created before the last password change
+      ---
+      duration_ms: 0.12654
+      type: 'test'
+      ...
+    # Subtest: keeps accepting sessions written by the Phase 2B test helper (no pwdChangedAt field)
+    ok 6 - keeps accepting sessions written by the Phase 2B test helper (no pwdChangedAt field)
+      ---
+      duration_ms: 0.098604
+      type: 'test'
+      ...
+    1..6
+ok 5 - owner guard
+  ---
+  duration_ms: 3.20987
+  type: 'suite'
+  ...
+# Subtest: auth service (login, lockout, password change) with a scripted database
+    # Subtest: correct password: sp_login_succeeded, returns the owner (no hash)
+    ok 1 - correct password: sp_login_succeeded, returns the owner (no hash)
+      ---
+      duration_ms: 0.769347
+      type: 'test'
+      ...
+    # Subtest: wrong password: sp_login_failed(id, 5, 15), reason bad_password
+    ok 2 - wrong password: sp_login_failed(id, 5, 15), reason bad_password
+      ---
+      duration_ms: 0.333629
+      type: 'test'
+      ...
+    # Subtest: unknown email: still exactly one bcrypt comparison (against the dummy hash), no lockout call
+    ok 3 - unknown email: still exactly one bcrypt comparison (against the dummy hash), no lockout call
+      ---
+      duration_ms: 0.311709
+      type: 'test'
+      ...
+    # Subtest: every failure path performs exactly one comparison (equal work => no timing oracle from bcrypt)
+    ok 4 - every failure path performs exactly one comparison (equal work => no timing oracle from bcrypt)
+      ---
+      duration_ms: 0.280296
+      type: 'test'
+      ...
+    # Subtest: locked account: the CORRECT password is refused, compared against the dummy hash, and the lock is not extended
+    ok 5 - locked account: the CORRECT password is refused, compared against the dummy hash, and the lock is not extended
+      ---
+      duration_ms: 0.162767
+      type: 'test'
+      ...
+    # Subtest: deactivated account: correct password refused, no lockout counting
+    ok 6 - deactivated account: correct password refused, no lockout counting
+      ---
+      duration_ms: 0.172604
+      type: 'test'
+      ...
+    # Subtest: a password over 72 bytes can never log in
+    ok 7 - a password over 72 bytes can never log in
+      ---
+      duration_ms: 0.166076
+      type: 'test'
+      ...
+    # Subtest: all SQL uses bound parameters (the email never appears inside SQL text)
+    ok 8 - all SQL uses bound parameters (the email never appears inside SQL text)
+      ---
+      duration_ms: 0.127303
+      type: 'test'
+      ...
+    # Subtest: password change: wrong current password counts as a failed login and changes nothing
+    ok 9 - password change: wrong current password counts as a failed login and changes nothing
+      ---
+      duration_ms: 0.335488
+      type: 'test'
+      ...
+    # Subtest: password change: locked account is refused before the password is even checked
+    ok 10 - password change: locked account is refused before the password is even checked
+      ---
+      duration_ms: 0.062827
+      type: 'test'
+      ...
+    # Subtest: password change: weak or unchanged new password is refused and not hashed
+    ok 11 - password change: weak or unchanged new password is refused and not hashed
+      ---
+      duration_ms: 0.142003
+      type: 'test'
+      ...
+    # Subtest: password change: stores only a bcrypt hash, stamps password_changed_at and purges the owner sessions
+    ok 12 - password change: stores only a bcrypt hash, stamps password_changed_at and purges the owner sessions
+      ---
+      duration_ms: 0.241265
+      type: 'test'
+      ...
+    # Subtest: password change: a failed session purge is logged but the change stands (the guard rejects old sessions anyway)
+    ok 13 - password change: a failed session purge is logged but the change stands (the guard rejects old sessions anyway)
+      ---
+      duration_ms: 0.157999
+      type: 'test'
+      ...
+    1..13
+ok 6 - auth service (login, lockout, password change) with a scripted database
+  ---
+  duration_ms: 3.778374
+  type: 'suite'
+  ...
+# Subtest: auth controller (session handling, generic errors, audit)
+    # Subtest: login success: regenerates the session BEFORE writing owner data, sets the session contract, returns a fresh CSRF token
+    ok 1 - login success: regenerates the session BEFORE writing owner data, sets the session contract, returns a fresh CSRF token
+      ---
+      duration_ms: 0.625787
+      type: 'test'
+      ...
+    # Subtest: login failure: identical 401 for every reason; audit holds only a reason code; session untouched
+    ok 2 - login failure: identical 401 for every reason; audit holds only a reason code; session untouched
+      ---
+      duration_ms: 0.303566
+      type: 'test'
+      ...
+    # Subtest: login is refused before looking at credentials when Secure cookies are on but the request is not HTTPS
+    ok 3 - login is refused before looking at credentials when Secure cookies are on but the request is not HTTPS
+      ---
+      duration_ms: 0.186558
+      type: 'test'
+      ...
+    # Subtest: csrf bootstrap creates a token once and reuses it
+    ok 4 - csrf bootstrap creates a token once and reuses it
+      ---
+      duration_ms: 0.137473
+      type: 'test'
+      ...
+    # Subtest: session endpoint: no rotation while fresh; rotation (new id, new CSRF token, same owner) once old
+    ok 5 - session endpoint: no rotation while fresh; rotation (new id, new CSRF token, same owner) once old
+      ---
+      duration_ms: 0.256316
+      type: 'test'
+      ...
+    # Subtest: logout: audit, destroy the session, clear the cookie with matching attributes
+    ok 6 - logout: audit, destroy the session, clear the cookie with matching attributes
+      ---
+      duration_ms: 0.207726
+      type: 'test'
+      ...
+    # Subtest: password change success: audit, destroy current session, clear cookie, ask for a new login
+    ok 7 - password change success: audit, destroy current session, clear cookie, ask for a new login
+      ---
+      duration_ms: 0.194587
+      type: 'test'
+      ...
+    # Subtest: password change failures map to safe errors and never destroy the session
+    ok 8 - password change failures map to safe errors and never destroy the session
+      ---
+      duration_ms: 0.235309
+      type: 'test'
+      ...
+    1..8
+ok 7 - auth controller (session handling, generic errors, audit)
+  ---
+  duration_ms: 2.320067
+  type: 'suite'
+  ...
+# Subtest: owner setup (admin-only) with a scripted database
+    # Subtest: creates the owner through sp_create_owner with a bcrypt hash; the plaintext is never sent to the database
+    ok 1 - creates the owner through sp_create_owner with a bcrypt hash; the plaintext is never sent to the database
+      ---
+      duration_ms: 0.513024
+      type: 'test'
+      ...
+    # Subtest: duplicate setup is refused when any user row exists
+    ok 2 - duplicate setup is refused when any user row exists
+      ---
+      duration_ms: 0.590636
+      type: 'test'
+      ...
+    # Subtest: weak passwords, bad emails and short names are refused before anything is hashed or written
+    ok 3 - weak passwords, bad emails and short names are refused before anything is hashed or written
+      ---
+      duration_ms: 0.277399
+      type: 'test'
+      ...
+    # Subtest: reset-password clears the lockout, stamps password_changed_at and purges sessions; deactivate purges sessions
+    ok 4 - reset-password clears the lockout, stamps password_changed_at and purges sessions; deactivate purges sessions
+      ---
+      duration_ms: 1.206333
+      type: 'test'
+      ...
+    1..4
+ok 8 - owner setup (admin-only) with a scripted database
+  ---
+  duration_ms: 2.792835
+  type: 'suite'
+  ...
+# Subtest: static checks of the code base (no framework needed)
+    # Subtest: there are exactly 56 owner routes, all registered through the owner router (created with access "owner")
+    ok 1 - there are exactly 56 owner routes, all registered through the owner router (created with access "owner")
+      ---
+      duration_ms: 0.81777
+      type: 'test'
+      ...
+    # Subtest: app.js mounts the owner area behind session -> rate limit -> owner guard -> CSRF -> JSON check -> routes, in that order
+    ok 2 - app.js mounts the owner area behind session -> rate limit -> owner guard -> CSRF -> JSON check -> routes, in that order
+      ---
+      duration_ms: 0.1895
+      type: 'test'
+      ...
+    # Subtest: public routes are mounted without any session middleware
+    ok 3 - public routes are mounted without any session middleware
+      ---
+      duration_ms: 0.136344
+      type: 'test'
+      ...
+    # Subtest: auth routes: every non-public auth route sits behind the guard router; guards are mounted before the routes
+    ok 4 - auth routes: every non-public auth route sits behind the guard router; guards are mounted before the routes
+      ---
+      duration_ms: 0.196777
+      type: 'test'
+      ...
+    # Subtest: no HTTP route creates, activates or resets an owner; account creation exists only in the admin-only service and script
+    ok 5 - no HTTP route creates, activates or resets an owner; account creation exists only in the admin-only service and script
+      ---
+      duration_ms: 3.909601
+      type: 'test'
+      ...
+    # Subtest: the web server never reads admin database credentials or imports the admin scripts
+    ok 6 - the web server never reads admin database credentials or imports the admin scripts
+      ---
+      duration_ms: 0.948406
+      type: 'test'
+      ...
+    # Subtest: no frontend-visible token storage or credential patterns anywhere in the server code
+    ok 7 - no frontend-visible token storage or credential patterns anywhere in the server code
+      ---
+      duration_ms: 1.377585
+      type: 'test'
+      ...
+    # Subtest: no default or hard-coded owner credentials in code, migrations, env example or seeds
+    ok 8 - no default or hard-coded owner credentials in code, migrations, env example or seeds
+      ---
+      duration_ms: 2.333915
+      type: 'test'
+      ...
+    # Subtest: the Phase 2A/2B database migrations are byte-for-byte unchanged (Phase 2C needs no schema change)
+    ok 9 - the Phase 2A/2B database migrations are byte-for-byte unchanged (Phase 2C needs no schema change)
+      ---
+      duration_ms: 1.093905
+      type: 'test'
+      ...
+    # Subtest: .env.example holds placeholders only, keeps development and production sections apart, and no .env exists in the project
+    ok 10 - .env.example holds placeholders only, keeps development and production sections apart, and no .env exists in the project
+      ---
+      duration_ms: 0.239908
+      type: 'test'
+      ...
+    1..10
+ok 9 - static checks of the code base (no framework needed)
+  ---
+  duration_ms: 11.851276
+  type: 'suite'
+  ...
+1..9
+# tests 63
+# suites 9
+# pass 63
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 123.421443

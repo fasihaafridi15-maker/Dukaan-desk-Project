@@ -1,0 +1,11 @@
+'use strict';
+const { z, text, pathId, bodyId, page, limit, searchText, dateStr, price, idParams, noQuery } = require('./common');
+const { pkToday, addDays } = require('../utils/dates');
+const expenseDate = dateStr.refine((d) => d >= '2000-01-01' && d <= addDays(pkToday(), 1), 'Date must be between 2000-01-01 and tomorrow');
+const list = { query: z.object({ q: searchText.optional(), categoryId: pathId.optional(), kind: z.enum(['all', 'operating', 'stock']).default('all'), from: dateStr.optional(), to: dateStr.optional(), page, limit: limit(20) }).strict() };
+const byId = { params: idParams, query: noQuery };
+const create = { query: noQuery, body: z.object({ date: expenseDate, categoryId: bodyId, amount: price, description: text(2, 255) }).strict() };
+const update = { params: idParams, query: noQuery, body: z.object({ date: expenseDate.optional(), categoryId: bodyId.optional(), amount: price.optional(), description: text(2, 255).optional() }).strict().refine((o) => Object.keys(o).length > 0, 'Send at least one field to change') };
+const catCreate = { query: noQuery, body: z.object({ name: text(2, 60) }).strict() };
+const catUpdate = { params: idParams, query: noQuery, body: z.object({ name: text(2, 60).optional(), isActive: z.boolean().optional() }).strict().refine((o) => Object.keys(o).length > 0, 'Send at least one field to change') };
+module.exports = { list, byId, create, update, catCreate, catUpdate, noQuery };

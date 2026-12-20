@@ -1,0 +1,1570 @@
+
+> dukaandesk-backend@0.2.0 test
+> node --test --test-concurrency=1 --test-timeout=180000 tests/*.test.js
+
+TAP version 13
+# Subtest: Node migration runner
+    # Subtest: fresh install applies every migration and records checksums
+    ok 1 - fresh install applies every migration and records checksums
+      ---
+      duration_ms: 604.52362
+      type: 'test'
+      ...
+    # Subtest: running again applies nothing and changes nothing
+    ok 2 - running again applies nothing and changes nothing
+      ---
+      duration_ms: 527.142317
+      type: 'test'
+      ...
+    # Subtest: --status style run reports pending files and changes nothing
+    ok 3 - --status style run reports pending files and changes nothing
+      ---
+      duration_ms: 229.999352
+      type: 'test'
+      ...
+    # Subtest: upgrades a database that only has the original 000-007 and fixes the sequence off-by-one
+    ok 4 - upgrades a database that only has the original 000-007 and fixes the sequence off-by-one
+      ---
+      duration_ms: 492.790795
+      type: 'test'
+      ...
+    # Subtest: refuses when an applied migration file was edited
+    ok 5 - refuses when an applied migration file was edited
+      ---
+      duration_ms: 510.042811
+      type: 'test'
+      ...
+    # Subtest: refuses an out-of-order state and an applied migration whose file is missing
+    ok 6 - refuses an out-of-order state and an applied migration whose file is missing
+      ---
+      duration_ms: 426.584995
+      type: 'test'
+      ...
+    # Subtest: a missing database is reported, not created or dropped, unless createDb is requested
+    ok 7 - a missing database is reported, not created or dropped, unless createDb is requested
+      ---
+      duration_ms: 616.40223
+      type: 'test'
+      ...
+    # Subtest: two runners at the same time cannot apply anything twice (named lock)
+    ok 8 - two runners at the same time cannot apply anything twice (named lock)
+      ---
+      duration_ms: 612.107251
+      type: 'test'
+      ...
+    # Subtest: produces the same schema as the shell runner database/migrate.sh
+    ok 9 - produces the same schema as the shell runner database/migrate.sh
+      ---
+      duration_ms: 1320.275101
+      type: 'test'
+      ...
+    1..9
+ok 1 - Node migration runner
+  ---
+  duration_ms: 6335.046633
+  type: 'suite'
+  ...
+# Subtest: owner API is closed by default
+    # Subtest: the route registry lists exactly the intended public routes (anything new must be reviewed)
+    ok 1 - the route registry lists exactly the intended public routes (anything new must be reviewed)
+      ---
+      duration_ms: 1.629071
+      type: 'test'
+      ...
+    # Subtest: EVERY owner route answers 401 without a session (no route can be forgotten)
+    ok 2 - EVERY owner route answers 401 without a session (no route can be forgotten)
+      ---
+      duration_ms: 382.256983
+      type: 'test'
+      ...
+    # Subtest: unauthenticated requests learn nothing: unknown owner paths and invalid input also answer 401
+    ok 3 - unauthenticated requests learn nothing: unknown owner paths and invalid input also answer 401
+      ---
+      duration_ms: 13.207318
+      type: 'test'
+      ...
+    # Subtest: no owner data is reachable through a public path or a different method
+    ok 4 - no owner data is reachable through a public path or a different method
+      ---
+      duration_ms: 29.11462
+      type: 'test'
+      ...
+    # Subtest: a real owner session opens the door (GET needs no CSRF token)
+    ok 5 - a real owner session opens the door (GET needs no CSRF token)
+      ---
+      duration_ms: 21.154713
+      type: 'test'
+      ...
+    # Subtest: forged, expired and tampered sessions
+        # Subtest: garbage, unsigned and wrongly signed cookies
+        ok 1 - garbage, unsigned and wrongly signed cookies
+          ---
+          duration_ms: 19.517625
+          type: 'test'
+          ...
+        # Subtest: session data that does not describe a logged-in owner
+        ok 2 - session data that does not describe a logged-in owner
+          ---
+          duration_ms: 40.559239
+          type: 'test'
+          ...
+        # Subtest: an expired session row is refused
+        ok 3 - an expired session row is refused
+          ---
+          duration_ms: 5.207818
+          type: 'test'
+          ...
+        # Subtest: a session older than the 12-hour absolute limit is refused AND destroyed
+        ok 4 - a session older than the 12-hour absolute limit is refused AND destroyed
+          ---
+          duration_ms: 7.123342
+          type: 'test'
+          ...
+        # Subtest: a deactivated owner loses access immediately and the session is destroyed
+        ok 5 - a deactivated owner loses access immediately and the session is destroyed
+          ---
+          duration_ms: 25.439412
+          type: 'test'
+          ...
+        1..5
+    ok 6 - forged, expired and tampered sessions
+      ---
+      duration_ms: 98.611576
+      type: 'suite'
+      ...
+    # Subtest: CSRF and cross-site protection for state-changing requests
+        # Subtest: needs the per-session token header; GET does not
+        ok 1 - needs the per-session token header; GET does not
+          ---
+          duration_ms: 29.251081
+          type: 'test'
+          ...
+        # Subtest: refuses every write when the session has no usable CSRF token (fails closed)
+        ok 2 - refuses every write when the session has no usable CSRF token (fails closed)
+          ---
+          duration_ms: 24.622444
+          type: 'test'
+          ...
+        # Subtest: refuses requests that come from another website, even with a valid token
+        ok 3 - refuses requests that come from another website, even with a valid token
+          ---
+          duration_ms: 39.011643
+          type: 'test'
+          ...
+        # Subtest: writes must be JSON, which also blocks plain HTML form posts
+        ok 4 - writes must be JSON, which also blocks plain HTML form posts
+          ---
+          duration_ms: 9.953205
+          type: 'test'
+          ...
+        1..4
+    ok 7 - CSRF and cross-site protection for state-changing requests
+      ---
+      duration_ms: 103.253784
+      type: 'suite'
+      ...
+    # Subtest: session cookie flags (production session configuration, exercised by creating a session in a throwaway app)
+        # Subtest: default: HttpOnly, SameSite=Strict, Path=/, signed id, finite lifetime; not Secure over plain http (development)
+        ok 1 - default: HttpOnly, SameSite=Strict, Path=/, signed id, finite lifetime; not Secure over plain http (development)
+          ---
+          duration_ms: 3011.442793
+          type: 'test'
+          ...
+        # Subtest: production-style: Secure + HttpOnly + SameSite=Lax when configured behind an HTTPS proxy
+        ok 2 - production-style: Secure + HttpOnly + SameSite=Lax when configured behind an HTTPS proxy
+          ---
+          duration_ms: 3013.82876
+          type: 'test'
+          ...
+        # Subtest: a Secure cookie is never sent over plain http (the session simply is not created)
+        ok 3 - a Secure cookie is never sent over plain http (the session simply is not created)
+          ---
+          duration_ms: 3010.637466
+          type: 'test'
+          ...
+        # Subtest: the session record in MySQL stores the id (not a password or hash) and expires
+        ok 4 - the session record in MySQL stores the id (not a password or hash) and expires
+          ---
+          duration_ms: 4.594
+          type: 'test'
+          ...
+        1..4
+    ok 8 - session cookie flags (production session configuration, exercised by creating a session in a throwaway app)
+      ---
+      duration_ms: 9041.055565
+      type: 'suite'
+      ...
+    # Subtest: rate limiting on the owner area applies before the guard
+        # Subtest: answers 429 after the limit, as a normal JSON error
+        ok 1 - answers 429 after the limit, as a normal JSON error
+          ---
+          duration_ms: 26.480784
+          type: 'test'
+          ...
+        1..1
+    ok 9 - rate limiting on the owner area applies before the guard
+      ---
+      duration_ms: 26.662995
+      type: 'suite'
+      ...
+    1..9
+ok 2 - owner API is closed by default
+  ---
+  duration_ms: 11010.349189
+  type: 'suite'
+  ...
+# Subtest: owner: expenses, customers, suppliers, purchases, settings, audit
+    # Subtest: expenses
+        # Subtest: lists the demo expenses with category flags and a total
+        ok 1 - lists the demo expenses with category flags and a total
+          ---
+          duration_ms: 77.367475
+          type: 'test'
+          ...
+        # Subtest: creates, edits and deletes an ordinary expense
+        ok 2 - creates, edits and deletes an ordinary expense
+          ---
+          duration_ms: 115.681164
+          type: 'test'
+          ...
+        # Subtest: validates amounts, dates, categories and unknown fields
+        ok 3 - validates amounts, dates, categories and unknown fields
+          ---
+          duration_ms: 134.817989
+          type: 'test'
+          ...
+        # Subtest: filters and searches
+        ok 4 - filters and searches
+          ---
+          duration_ms: 108.269805
+          type: 'test'
+          ...
+        # Subtest: expenses created by a supplier purchase cannot be edited or deleted (no double counting)
+        ok 5 - expenses created by a supplier purchase cannot be edited or deleted (no double counting)
+          ---
+          duration_ms: 26.272454
+          type: 'test'
+          ...
+        # Subtest: expense categories: list, create (always operating), rename, deactivate
+        ok 6 - expense categories: list, create (always operating), rename, deactivate
+          ---
+          duration_ms: 44.555171
+          type: 'test'
+          ...
+        1..6
+    ok 1 - expenses
+      ---
+      duration_ms: 514.356771
+      type: 'suite'
+      ...
+    # Subtest: customers (owner only: contains personal data)
+        # Subtest: lists and searches customers with contact details and order totals
+        ok 1 - lists and searches customers with contact details and order totals
+          ---
+          duration_ms: 41.139175
+          type: 'test'
+          ...
+        # Subtest: shows one customer and their order history
+        ok 2 - shows one customer and their order history
+          ---
+          duration_ms: 32.893672
+          type: 'test'
+          ...
+        # Subtest: edits contact details but not the phone identity; old orders keep their own copy
+        ok 3 - edits contact details but not the phone identity; old orders keep their own copy
+          ---
+          duration_ms: 53.134267
+          type: 'test'
+          ...
+        # Subtest: a checkout creates/updates the customer record visible here (and only here)
+        ok 4 - a checkout creates/updates the customer record visible here (and only here)
+          ---
+          duration_ms: 29.455402
+          type: 'test'
+          ...
+        1..4
+    ok 2 - customers (owner only: contains personal data)
+      ---
+      duration_ms: 157.260768
+      type: 'suite'
+      ...
+    # Subtest: suppliers
+        # Subtest: lists, searches, filters
+        ok 1 - lists, searches, filters
+          ---
+          duration_ms: 27.884906
+          type: 'test'
+          ...
+        # Subtest: creates, updates, deactivates; refuses duplicates and bad data; no delete route
+        ok 2 - creates, updates, deactivates; refuses duplicates and bad data; no delete route
+          ---
+          duration_ms: 84.057493
+          type: 'test'
+          ...
+        1..2
+    ok 3 - suppliers
+      ---
+      duration_ms: 112.20178
+      type: 'suite'
+      ...
+    # Subtest: purchases (stock in + linked expense, one transaction)
+        # Subtest: records a purchase: adds stock, totals on the server, creates exactly one linked stock-purchase expense
+        ok 1 - records a purchase: adds stock, totals on the server, creates exactly one linked stock-purchase expense
+          ---
+          duration_ms: 34.093483
+          type: 'test'
+          ...
+        # Subtest: lists and shows purchase history with items
+        ok 2 - lists and shows purchase history with items
+          ---
+          duration_ms: 28.758598
+          type: 'test'
+          ...
+        # Subtest: refuses bad purchases and changes nothing
+        ok 3 - refuses bad purchases and changes nothing
+          ---
+          duration_ms: 99.773544
+          type: 'test'
+          ...
+        # Subtest: purchases cannot be edited or deleted through the API
+        ok 4 - purchases cannot be edited or deleted through the API
+          ---
+          duration_ms: 17.384364
+          type: 'test'
+          ...
+        # Subtest: stock, purchases and expenses stay consistent
+        ok 5 - stock, purchases and expenses stay consistent
+          ---
+          duration_ms: 32.042343
+          type: 'test'
+          ...
+        1..5
+    ok 4 - purchases (stock in + linked expense, one transaction)
+      ---
+      duration_ms: 221.19868
+      type: 'suite'
+      ...
+    # Subtest: shop settings
+        # Subtest: shows owner-only fields to the owner, and edits flow to the public shop details
+        ok 1 - shows owner-only fields to the owner, and edits flow to the public shop details
+          ---
+          duration_ms: 41.863559
+          type: 'test'
+          ...
+        # Subtest: a changed delivery rule applies to NEW orders only
+        ok 2 - a changed delivery rule applies to NEW orders only
+          ---
+          duration_ms: 10.340985
+          type: 'test'
+          ...
+        # Subtest: rejects invalid settings, unknown fields, and cannot remove the settings row
+        ok 3 - rejects invalid settings, unknown fields, and cannot remove the settings row
+          ---
+          duration_ms: 43.578547
+          type: 'test'
+          ...
+        1..3
+    ok 5 - shop settings
+      ---
+      duration_ms: 96.112084
+      type: 'suite'
+      ...
+    # Subtest: audit log
+        # Subtest: records the owner actions with who/what/when, and no sensitive data
+        ok 1 - records the owner actions with who/what/when, and no sensitive data
+          ---
+          duration_ms: 22.191898
+          type: 'test'
+          ...
+        # Subtest: is read-only through the API and rejects odd filters
+        ok 2 - is read-only through the API and rejects odd filters
+          ---
+          duration_ms: 58.253056
+          type: 'test'
+          ...
+        1..2
+    ok 6 - audit log
+      ---
+      duration_ms: 81.272435
+      type: 'suite'
+      ...
+    1..6
+ok 3 - owner: expenses, customers, suppliers, purchases, settings, audit
+  ---
+  duration_ms: 2381.759171
+  type: 'suite'
+  ...
+# Subtest: owner: products, categories, inventory
+    # Subtest: products
+        # Subtest: lists everything (including cost and stock), with paging, search, filters and sorting
+        ok 1 - lists everything (including cost and stock), with paging, search, filters and sorting
+          ---
+          duration_ms: 177.576149
+          type: 'test'
+          ...
+        # Subtest: reads one product with its images; 404 for unknown; 400 for malformed ids
+        ok 2 - reads one product with its images; 404 for unknown; 400 for malformed ids
+          ---
+          duration_ms: 82.833957
+          type: 'test'
+          ...
+        # Subtest: creates a product: draft by default, stock 0, inventory row made by the database, SKU upper-cased
+        ok 3 - creates a product: draft by default, stock 0, inventory row made by the database, SKU upper-cased
+          ---
+          duration_ms: 54.652159
+          type: 'test'
+          ...
+        # Subtest: rejects invalid product data
+        ok 4 - rejects invalid product data
+          ---
+          duration_ms: 134.105303
+          type: 'test'
+          ...
+        # Subtest: rejects unknown fields: mass assignment of id, stock, timestamps, status etc.
+        ok 5 - rejects unknown fields: mass assignment of id, stock, timestamps, status etc.
+          ---
+          duration_ms: 52.590649
+          type: 'test'
+          ...
+        # Subtest: a duplicate SKU or unknown category gives a clean 409, never a database message
+        ok 6 - a duplicate SKU or unknown category gives a clean 409, never a database message
+          ---
+          duration_ms: 19.524427
+          type: 'test'
+          ...
+        # Subtest: image paths must be existing files under images/ (no traversal, no URLs, no missing files)
+        ok 7 - image paths must be existing files under images/ (no traversal, no URLs, no missing files)
+          ---
+          duration_ms: 77.566137
+          type: 'test'
+          ...
+        # Subtest: changing a price never alters old orders
+        ok 8 - changing a price never alters old orders
+          ---
+          duration_ms: 41.591768
+          type: 'test'
+          ...
+        # Subtest: archiving hides the product from customers but keeps history; there is no delete route
+        ok 9 - archiving hides the product from customers but keeps history; there is no delete route
+          ---
+          duration_ms: 29.053813
+          type: 'test'
+          ...
+        1..9
+    ok 1 - products
+      ---
+      duration_ms: 670.87606
+      type: 'suite'
+      ...
+    # Subtest: categories
+        # Subtest: lists all categories with product counts
+        ok 1 - lists all categories with product counts
+          ---
+          duration_ms: 6.87235
+          type: 'test'
+          ...
+        # Subtest: creates, renames and deactivates; deactivated categories vanish from the storefront
+        ok 2 - creates, renames and deactivates; deactivated categories vanish from the storefront
+          ---
+          duration_ms: 79.23434
+          type: 'test'
+          ...
+        1..2
+    ok 2 - categories
+      ---
+      duration_ms: 86.406319
+      type: 'suite'
+      ...
+    # Subtest: inventory
+        # Subtest: lists stock with levels and filters (archived hidden by default)
+        ok 1 - lists stock with levels and filters (archived hidden by default)
+          ---
+          duration_ms: 22.631716
+          type: 'test'
+          ...
+        # Subtest: low-stock list matches the database view
+        ok 2 - low-stock list matches the database view
+          ---
+          duration_ms: 8.705042
+          type: 'test'
+          ...
+        # Subtest: adjusts stock with a reason, writes a ledger row, and never goes below zero
+        ok 3 - adjusts stock with a reason, writes a ledger row, and never goes below zero
+          ---
+          duration_ms: 67.102887
+          type: 'test'
+          ...
+        # Subtest: sets a counted stock level; refuses no-op and invalid counts
+        ok 4 - sets a counted stock level; refuses no-op and invalid counts
+          ---
+          duration_ms: 39.779702
+          type: 'test'
+          ...
+        # Subtest: the ledger lists real history (opening, orders, adjustments) newest first, paged
+        ok 5 - the ledger lists real history (opening, orders, adjustments) newest first, paged
+          ---
+          duration_ms: 22.991656
+          type: 'test'
+          ...
+        # Subtest: changes the reorder level without touching stock
+        ok 6 - changes the reorder level without touching stock
+          ---
+          duration_ms: 32.297226
+          type: 'test'
+          ...
+        # Subtest: stock numbers can only change through ledger-writing operations (integrity check)
+        ok 7 - stock numbers can only change through ledger-writing operations (integrity check)
+          ---
+          duration_ms: 19.919358
+          type: 'test'
+          ...
+        # Subtest: every write above left an audit trail with no sensitive data
+        ok 8 - every write above left an audit trail with no sensitive data
+          ---
+          duration_ms: 8.617599
+          type: 'test'
+          ...
+        1..8
+    ok 3 - inventory
+      ---
+      duration_ms: 222.706006
+      type: 'suite'
+      ...
+    1..3
+ok 4 - owner: products, categories, inventory
+  ---
+  duration_ms: 2241.380328
+  type: 'suite'
+  ...
+# Subtest: owner: orders and walk-in sales
+    # Subtest: orders: viewing
+        # Subtest: lists the 14 demo orders with Phase 1 status counts, and filters by status
+        ok 1 - lists the 14 demo orders with Phase 1 status counts, and filters by status
+          ---
+          duration_ms: 138.232825
+          type: 'test'
+          ...
+        # Subtest: searches by order number, customer name and phone; filters by Pakistan date; sorts
+        ok 2 - searches by order number, customer name and phone; filters by Pakistan date; sorts
+          ---
+          duration_ms: 144.200534
+          type: 'test'
+          ...
+        # Subtest: shows one order with item snapshots, and its history; 404/400 on bad ids
+        ok 3 - shows one order with item snapshots, and its history; 404/400 on bad ids
+          ---
+          duration_ms: 38.719749
+          type: 'test'
+          ...
+        1..3
+    ok 1 - orders: viewing
+      ---
+      duration_ms: 321.943161
+      type: 'suite'
+      ...
+    # Subtest: orders: status rules
+        # Subtest: follows pending -> processing -> completed and records every step with who did it
+        ok 1 - follows pending -> processing -> completed and records every step with who did it
+          ---
+          duration_ms: 118.210862
+          type: 'test'
+          ...
+        # Subtest: final states are final: completed and cancelled orders cannot move
+        ok 2 - final states are final: completed and cancelled orders cannot move
+          ---
+          duration_ms: 90.96495
+          type: 'test'
+          ...
+        # Subtest: rejects invalid status values and notes, unknown fields and unknown orders
+        ok 3 - rejects invalid status values and notes, unknown fields and unknown orders
+          ---
+          duration_ms: 52.018123
+          type: 'test'
+          ...
+        1..3
+    ok 2 - orders: status rules
+      ---
+      duration_ms: 261.762014
+      type: 'suite'
+      ...
+    # Subtest: orders: cancellation restores stock exactly once
+        # Subtest: returns the stock once; a repeated cancel is refused and changes nothing
+        ok 1 - returns the stock once; a repeated cancel is refused and changes nothing
+          ---
+          duration_ms: 47.83352
+          type: 'test'
+          ...
+        # Subtest: can cancel from processing too
+        ok 2 - can cancel from processing too
+          ---
+          duration_ms: 33.591413
+          type: 'test'
+          ...
+        # Subtest: 6 simultaneous cancel requests for one order: exactly one succeeds, stock restored once
+        ok 3 - 6 simultaneous cancel requests for one order: exactly one succeeds, stock restored once
+          ---
+          duration_ms: 65.890858
+          type: 'test'
+          ...
+        # Subtest: a status change racing a cancel can never leave stock wrong
+        ok 4 - a status change racing a cancel can never leave stock wrong
+          ---
+          duration_ms: 39.053428
+          type: 'test'
+          ...
+        1..4
+    ok 3 - orders: cancellation restores stock exactly once
+      ---
+      duration_ms: 187.086299
+      type: 'suite'
+      ...
+    # Subtest: orders: owner-created
+        # Subtest: prices the order on the server, tags it as owner-created, reduces stock, and audits it
+        ok 1 - prices the order on the server, tags it as owner-created, reduces stock, and audits it
+          ---
+          duration_ms: 51.485807
+          type: 'test'
+          ...
+        1..1
+    ok 4 - orders: owner-created
+      ---
+      duration_ms: 51.731874
+      type: 'suite'
+      ...
+    # Subtest: walk-in sales
+        # Subtest: records a sale: server-calculated total, stock reduced, first number continues from S-310
+        ok 1 - records a sale: server-calculated total, stock reduced, first number continues from S-310
+          ---
+          duration_ms: 20.688301
+          type: 'test'
+          ...
+        # Subtest: accepts all four payment methods and nothing else
+        ok 2 - accepts all four payment methods and nothing else
+          ---
+          duration_ms: 88.310663
+          type: 'test'
+          ...
+        # Subtest: rejects client prices, bad quantities, bad dates, unavailable products
+        ok 3 - rejects client prices, bad quantities, bad dates, unavailable products
+          ---
+          duration_ms: 55.984222
+          type: 'test'
+          ...
+        # Subtest: accepts a past sale date and files it on that date
+        ok 4 - accepts a past sale date and files it on that date
+          ---
+          duration_ms: 16.593315
+          type: 'test'
+          ...
+        # Subtest: lists, searches and filters sales; shows one with items; unknown id is 404
+        ok 5 - lists, searches and filters sales; shows one with items; unknown id is 404
+          ---
+          duration_ms: 77.264351
+          type: 'test'
+          ...
+        # Subtest: voiding keeps the sale on record, returns stock exactly once, and refuses repeats
+        ok 6 - voiding keeps the sale on record, returns stock exactly once, and refuses repeats
+          ---
+          duration_ms: 73.14974
+          type: 'test'
+          ...
+        # Subtest: 6 simultaneous voids of one sale: exactly one succeeds, stock restored once
+        ok 7 - 6 simultaneous voids of one sale: exactly one succeeds, stock restored once
+          ---
+          duration_ms: 72.483846
+          type: 'test'
+          ...
+        # Subtest: all stock and money data is still consistent
+        ok 8 - all stock and money data is still consistent
+          ---
+          duration_ms: 26.096313
+          type: 'test'
+          ...
+        1..8
+    ok 5 - walk-in sales
+      ---
+      duration_ms: 431.291412
+      type: 'suite'
+      ...
+    1..5
+ok 5 - owner: orders and walk-in sales
+  ---
+  duration_ms: 2461.241389
+  type: 'suite'
+  ...
+# Subtest: public storefront API
+    # Subtest: browsing
+        # Subtest: lists active products with paging, and exposes only the public fields
+        ok 1 - lists active products with paging, and exposes only the public fields
+          ---
+          duration_ms: 63.137765
+          type: 'test'
+          ...
+        # Subtest: never exposes private fields anywhere in public responses
+        ok 2 - never exposes private fields anywhere in public responses
+          ---
+          duration_ms: 59.033884
+          type: 'test'
+          ...
+        # Subtest: no public response contains customer data, supplier names, or cost values
+        ok 3 - no public response contains customer data, supplier names, or cost values
+          ---
+          duration_ms: 35.350381
+          type: 'test'
+          ...
+        # Subtest: category filter, search, sort and paging work
+        ok 4 - category filter, search, sort and paging work
+          ---
+          duration_ms: 82.682869
+          type: 'test'
+          ...
+        # Subtest: LIKE wildcards in a search are treated as plain text
+        ok 5 - LIKE wildcards in a search are treated as plain text
+          ---
+          duration_ms: 23.942594
+          type: 'test'
+          ...
+        # Subtest: lists the 7 categories and the public shop details only
+        ok 6 - lists the 7 categories and the public shop details only
+          ---
+          duration_ms: 7.121393
+          type: 'test'
+          ...
+        # Subtest: shows exact stock only when it is low
+        ok 7 - shows exact stock only when it is low
+          ---
+          duration_ms: 21.798986
+          type: 'test'
+          ...
+        # Subtest: detail includes images; draft and archived products are invisible (404), not 403
+        ok 8 - detail includes images; draft and archived products are invisible (404), not 403
+          ---
+          duration_ms: 23.818271
+          type: 'test'
+          ...
+        1..8
+    ok 1 - browsing
+      ---
+      duration_ms: 318.393137
+      type: 'suite'
+      ...
+    # Subtest: checkout
+        # Subtest: places a COD order; the server calculates prices, fee and total; stock drops
+        ok 1 - places a COD order; the server calculates prices, fee and total; stock drops
+          ---
+          duration_ms: 23.779726
+          type: 'test'
+          ...
+        # Subtest: order numbers continue from the Phase 1 counter without gaps or repeats
+        ok 2 - order numbers continue from the Phase 1 counter without gaps or repeats
+          ---
+          duration_ms: 28.880193
+          type: 'test'
+          ...
+        # Subtest: applies the delivery rule: free from Rs. 5,000, otherwise Rs. 250
+        ok 3 - applies the delivery rule: free from Rs. 5,000, otherwise Rs. 250
+          ---
+          duration_ms: 63.330028
+          type: 'test'
+          ...
+        # Subtest: merges duplicate lines and keeps price snapshots
+        ok 4 - merges duplicate lines and keeps price snapshots
+          ---
+          duration_ms: 30.469126
+          type: 'test'
+          ...
+        # Subtest: a returning customer is matched by phone and not duplicated
+        ok 5 - a returning customer is matched by phone and not duplicated
+          ---
+          duration_ms: 1.546616
+          type: 'test'
+          ...
+        # Subtest: rejects client-supplied prices, totals, statuses and unknown fields (mass assignment)
+        ok 6 - rejects client-supplied prices, totals, statuses and unknown fields (mass assignment)
+          ---
+          duration_ms: 28.465584
+          type: 'test'
+          ...
+        # Subtest: validates customer details and items
+        ok 7 - validates customer details and items
+          ---
+          duration_ms: 40.286409
+          type: 'test'
+          ...
+        # Subtest: refuses unknown, draft, archived and out-of-stock products with a clear 409 and changes nothing
+        ok 8 - refuses unknown, draft, archived and out-of-stock products with a clear 409 and changes nothing
+          ---
+          duration_ms: 25.630697
+          type: 'test'
+          ...
+        # Subtest: SQL injection text in customer fields is stored as plain data and harms nothing
+        ok 9 - SQL injection text in customer fields is stored as plain data and harms nothing
+          ---
+          duration_ms: 23.211014
+          type: 'test'
+          ...
+        # Subtest: 8 simultaneous orders for 3 units: exactly 3 succeed, stock ends at 0, numbers are unique
+        ok 10 - 8 simultaneous orders for 3 units: exactly 3 succeed, stock ends at 0, numbers are unique
+          ---
+          duration_ms: 71.838952
+          type: 'test'
+          ...
+        1..10
+    ok 2 - checkout
+      ---
+      duration_ms: 338.587942
+      type: 'suite'
+      ...
+    # Subtest: order confirmation by secret token
+        # Subtest: shows the buyer their own order, with a masked phone and no internal data
+        ok 1 - shows the buyer their own order, with a masked phone and no internal data
+          ---
+          duration_ms: 6.81138
+          type: 'test'
+          ...
+        # Subtest: guessable identifiers never work: order number, numeric id, sequential tokens
+        ok 2 - guessable identifiers never work: order number, numeric id, sequential tokens
+          ---
+          duration_ms: 19.13308
+          type: 'test'
+          ...
+        # Subtest: malformed or manipulated tokens are rejected the same way (404) without leaking anything
+        ok 3 - malformed or manipulated tokens are rejected the same way (404) without leaking anything
+          ---
+          duration_ms: 26.170037
+          type: 'test'
+          ...
+        # Subtest: one buyer's token never returns another buyer's order
+        ok 4 - one buyer's token never returns another buyer's order
+          ---
+          duration_ms: 18.198463
+          type: 'test'
+          ...
+        # Subtest: there is no way to change or cancel an order from the public side
+        ok 5 - there is no way to change or cancel an order from the public side
+          ---
+          duration_ms: 29.658817
+          type: 'test'
+          ...
+        1..5
+    ok 3 - order confirmation by secret token
+      ---
+      duration_ms: 111.564951
+      type: 'suite'
+      ...
+    # Subtest: protocol hygiene
+        # Subtest: rejects malformed JSON, wrong content type, oversized bodies
+        ok 1 - rejects malformed JSON, wrong content type, oversized bodies
+          ---
+          duration_ms: 12.037127
+          type: 'test'
+          ...
+        # Subtest: rejects invalid ids and query tricks
+        ok 2 - rejects invalid ids and query tricks
+          ---
+          duration_ms: 31.987437
+          type: 'test'
+          ...
+        # Subtest: errors have one safe shape and never reveal internals
+        ok 3 - errors have one safe shape and never reveal internals
+          ---
+          duration_ms: 8.299557
+          type: 'test'
+          ...
+        # Subtest: public requests never create sessions or set cookies
+        ok 4 - public requests never create sessions or set cookies
+          ---
+          duration_ms: 18.566975
+          type: 'test'
+          ...
+        1..4
+    ok 4 - protocol hygiene
+      ---
+      duration_ms: 71.352188
+      type: 'suite'
+      ...
+    1..4
+ok 6 - public storefront API
+  ---
+  duration_ms: 2042.581421
+  type: 'suite'
+  ...
+# Subtest: reports: hand-computed scenario (pending, cancelled, voided, stock purchases, delivery fees)
+    # Subtest: summary: every figure matches the hand calculation
+    ok 1 - summary: every figure matches the hand calculation
+      ---
+      duration_ms: 16.682415
+      type: 'test'
+      ...
+    # Subtest: a pending order is NOT revenue; a cancelled order is NOT revenue; a voided sale is NOT revenue
+    ok 2 - a pending order is NOT revenue; a cancelled order is NOT revenue; a voided sale is NOT revenue
+      ---
+      duration_ms: 10.880954
+      type: 'test'
+      ...
+    # Subtest: the stock purchase is cash out but is NOT subtracted from profit
+    ok 3 - the stock purchase is cash out but is NOT subtracted from profit
+      ---
+      duration_ms: 25.537933
+      type: 'test'
+      ...
+    # Subtest: delivery fees are reported separately from item revenue
+    ok 4 - delivery fees are reported separately from item revenue
+      ---
+      duration_ms: 9.441204
+      type: 'test'
+      ...
+    # Subtest: a range with no activity reports zeros
+    ok 5 - a range with no activity reports zeros
+      ---
+      duration_ms: 7.856874
+      type: 'test'
+      ...
+    # Subtest: defaults to the current month when no dates are given
+    ok 6 - defaults to the current month when no dates are given
+      ---
+      duration_ms: 7.723463
+      type: 'test'
+      ...
+    # Subtest: daily sales: one row per day, totals agree with the summary
+    ok 7 - daily sales: one row per day, totals agree with the summary
+      ---
+      duration_ms: 11.452248
+      type: 'test'
+      ...
+    # Subtest: monthly sales: twelve rows, the current month holds the figures
+    ok 8 - monthly sales: twelve rows, the current month holds the figures
+      ---
+      duration_ms: 11.017058
+      type: 'test'
+      ...
+    # Subtest: orders report: counts and values by status; pending value is shown but is not revenue
+    ok 9 - orders report: counts and values by status; pending value is shown but is not revenue
+      ---
+      duration_ms: 6.865937
+      type: 'test'
+      ...
+    # Subtest: walk-in report: voided sales are excluded from totals and shown separately
+    ok 10 - walk-in report: voided sales are excluded from totals and shown separately
+      ---
+      duration_ms: 39.936646
+      type: 'test'
+      ...
+    # Subtest: expense report: categories, operating vs stock purchases
+    ok 11 - expense report: categories, operating vs stock purchases
+      ---
+      duration_ms: 24.517384
+      type: 'test'
+      ...
+    # Subtest: inventory summary and low-stock list
+    ok 12 - inventory summary and low-stock list
+      ---
+      duration_ms: 38.429469
+      type: 'test'
+      ...
+    # Subtest: best sellers use completed orders and live walk-in sales only
+    ok 13 - best sellers use completed orders and live walk-in sales only
+      ---
+      duration_ms: 27.603835
+      type: 'test'
+      ...
+    # Subtest: validates report parameters
+    ok 14 - validates report parameters
+      ---
+      duration_ms: 72.146878
+      type: 'test'
+      ...
+    # Subtest: all data stays consistent
+    ok 15 - all data stays consistent
+      ---
+      duration_ms: 24.025842
+      type: 'test'
+      ...
+    1..15
+ok 7 - reports: hand-computed scenario (pending, cancelled, voided, stock purchases, delivery fees)
+  ---
+  duration_ms: 1463.626134
+  type: 'suite'
+  ...
+# Subtest: reports: the seeded demo shop agrees with figures recomputed from the Phase 1 data
+    # Subtest: summary over the whole history
+    ok 1 - summary over the whole history
+      ---
+      duration_ms: 19.101922
+      type: 'test'
+      ...
+    1..1
+ok 8 - reports: the seeded demo shop agrees with figures recomputed from the Phase 1 data
+  ---
+  duration_ms: 1106.192225
+  type: 'suite'
+  ...
+# Subtest: HTTP security headers, CORS and limits
+    # Subtest: sets hardening headers on every kind of response
+    ok 1 - sets hardening headers on every kind of response
+      ---
+      duration_ms: 101.209182
+      type: 'test'
+      ...
+    # Subtest: CORS: only listed origins get access; credentials only for them; no wildcard anywhere
+    ok 2 - CORS: only listed origins get access; credentials only for them; no wildcard anywhere
+      ---
+      duration_ms: 64.197995
+      type: 'test'
+      ...
+    # Subtest: refuses unsupported HTTP methods and oversized or malformed requests with generic errors
+    ok 3 - refuses unsupported HTTP methods and oversized or malformed requests with generic errors
+      ---
+      duration_ms: 23.02789
+      type: 'test'
+      ...
+    # Subtest: very long URLs, odd encodings and null bytes are rejected without a 500
+    ok 4 - very long URLs, odd encodings and null bytes are rejected without a 500
+      ---
+      duration_ms: 36.093195
+      type: 'test'
+      ...
+    1..4
+ok 9 - HTTP security headers, CORS and limits
+  ---
+  duration_ms: 1506.467334
+  type: 'suite'
+  ...
+# Subtest: rate limiting
+    # Subtest: checkout is limited per IP and answers a normal JSON 429 (the bad requests count too)
+    ok 1 - checkout is limited per IP and answers a normal JSON 429 (the bad requests count too)
+      ---
+      duration_ms: 73.998564
+      type: 'test'
+      ...
+    # Subtest: order-token lookups are limited, which makes guessing tokens impractical
+    ok 2 - order-token lookups are limited, which makes guessing tokens impractical
+      ---
+      duration_ms: 38.934682
+      type: 'test'
+      ...
+    # Subtest: the general limit protects every API route
+    ok 3 - the general limit protects every API route
+      ---
+      duration_ms: 32.858808
+      type: 'test'
+      ...
+    1..3
+ok 10 - rate limiting
+  ---
+  duration_ms: 775.537132
+  type: 'suite'
+  ...
+# Subtest: errors reveal nothing, logs hold no sensitive data
+    # Subtest: logs never contain customer details, tokens, cookies, secrets or database passwords
+    ok 1 - logs never contain customer details, tokens, cookies, secrets or database passwords
+      ---
+      duration_ms: 37.123682
+      type: 'test'
+      ...
+    # Subtest: a database failure returns a generic 500 and logs only the error number, never SQL or data
+    ok 2 - a database failure returns a generic 500 and logs only the error number, never SQL or data
+      ---
+      duration_ms: 10.543208
+      type: 'test'
+      ...
+# Error: Pool is closed.
+#     at /tmp/final/dukaandesk-html/backend/node_modules/express-mysql-session/index.js:384:30
+#     at new Promise (<anonymous>)
+#     at MySQLStore.query (/tmp/final/dukaandesk-html/backend/node_modules/express-mysql-session/index.js:381:10)
+#     at /tmp/final/dukaandesk-html/backend/node_modules/express-mysql-session/index.js:287:16
+#     at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    1..2
+ok 11 - errors reveal nothing, logs hold no sensitive data
+  ---
+  duration_ms: 1198.247789
+  type: 'suite'
+  ...
+# Subtest: injection and unusual input across owner endpoints (never a 500, never data leaks)
+    # Subtest: search and filter parameters on every list endpoint
+    ok 1 - search and filter parameters on every list endpoint
+      ---
+      duration_ms: 555.976601
+      type: 'test'
+      ...
+    # Subtest: text fields store hostile content as inert data and return it unchanged (the page must escape it)
+    ok 2 - text fields store hostile content as inert data and return it unchanged (the page must escape it)
+      ---
+      duration_ms: 20.479997
+      type: 'test'
+      ...
+    # Subtest: mass assignment is rejected on every write endpoint (unknown fields => 400)
+    ok 3 - mass assignment is rejected on every write endpoint (unknown fields => 400)
+      ---
+      duration_ms: 51.798471
+      type: 'test'
+      ...
+    # Subtest: validation errors never echo what was submitted
+    ok 4 - validation errors never echo what was submitted
+      ---
+      duration_ms: 5.802453
+      type: 'test'
+      ...
+    1..4
+ok 12 - injection and unusual input across owner endpoints (never a 500, never data leaks)
+  ---
+  duration_ms: 1743.44848
+  type: 'suite'
+  ...
+# Subtest: secrets and private files
+    # Subtest: no credentials in backend, database or website files, other than the known Phase 1 prototype item
+    ok 1 - no credentials in backend, database or website files, other than the known Phase 1 prototype item
+      ---
+      duration_ms: 25.071297
+      type: 'test'
+      ...
+    # Subtest: the one known Phase 1 item is still the only one (so it cannot hide, and is tracked for Phase 2D)
+    ok 2 - the one known Phase 1 item is still the only one (so it cannot hide, and is tracked for Phase 2D)
+      ---
+      duration_ms: 27.893272
+      type: 'test'
+      ...
+    # Subtest: .gitignore keeps .env, keys, dumps and logs out; .env.example holds placeholders only
+    ok 3 - .gitignore keeps .env, keys, dumps and logs out; .env.example holds placeholders only
+      ---
+      duration_ms: 0.634931
+      type: 'test'
+      ...
+    # Subtest: the web server code never reads the admin database credentials
+    ok 4 - the web server code never reads the admin database credentials
+      ---
+      duration_ms: 0.229403
+      type: 'test'
+      ...
+    # Subtest: no code path creates an owner, hashes a password, or defines a login route in Phase 2B
+    ok 5 - no code path creates an owner, hashes a password, or defines a login route in Phase 2B
+      ---
+      duration_ms: 2.52477
+      type: 'test'
+      ...
+    1..5
+ok 13 - secrets and private files
+  ---
+  duration_ms: 56.672483
+  type: 'suite'
+  ...
+# Subtest: demo seed
+    # Subtest: loads the expected quantities
+    ok 1 - loads the expected quantities
+      ---
+      duration_ms: 8.459912
+      type: 'test'
+      ...
+    # Subtest: keeps every Phase 1 product exactly: name, SKU, price, cost, category, status, reorder level, image paths
+    ok 2 - keeps every Phase 1 product exactly: name, SKU, price, cost, category, status, reorder level, image paths
+      ---
+      duration_ms: 90.079705
+      type: 'test'
+      ...
+    # Subtest: ends with exactly the Phase 1 stock for every product, and the ledger agrees
+    ok 3 - ends with exactly the Phase 1 stock for every product, and the ledger agrees
+      ---
+      duration_ms: 67.000884
+      type: 'test'
+      ...
+    # Subtest: orders keep Phase 1 numbers and statuses, with prices and the real delivery rule applied
+    ok 4 - orders keep Phase 1 numbers and statuses, with prices and the real delivery rule applied
+      ---
+      duration_ms: 2.514171
+      type: 'test'
+      ...
+    # Subtest: cancelled orders returned their stock; sales and purchases are on record
+    ok 5 - cancelled orders returned their stock; sales and purchases are on record
+      ---
+      duration_ms: 8.660125
+      type: 'test'
+      ...
+    # Subtest: every purchase has exactly one linked stock-purchase expense of the same amount (including PO-102)
+    ok 6 - every purchase has exactly one linked stock-purchase expense of the same amount (including PO-102)
+      ---
+      duration_ms: 7.321003
+      type: 'test'
+      ...
+    # Subtest: creates NO owner account, session, token of anyone, or credential
+    ok 7 - creates NO owner account, session, token of anyone, or credential
+      ---
+      duration_ms: 6.618156
+      type: 'test'
+      ...
+    # Subtest: counters sit at the highest number used
+    ok 8 - counters sit at the highest number used
+      ---
+      duration_ms: 2.14371
+      type: 'test'
+      ...
+    # Subtest: refuses to run a second time and creates no duplicates
+    ok 9 - refuses to run a second time and creates no duplicates
+      ---
+      duration_ms: 5.399319
+      type: 'test'
+      ...
+    1..9
+ok 14 - demo seed
+  ---
+  duration_ms: 1444.07128
+  type: 'suite'
+  ...
+# Subtest: demo seed safety
+    # Subtest: is all-or-nothing: a failure leaves the database empty
+    ok 1 - is all-or-nothing: a failure leaves the database empty
+      ---
+      duration_ms: 756.952207
+      type: 'test'
+      ...
+    # Subtest: the command-line script refuses in production and without --yes, and never touches the database
+    ok 2 - the command-line script refuses in production and without --yes, and never touches the database
+      ---
+      duration_ms: 1664.492041
+      type: 'test'
+      ...
+    1..2
+ok 15 - demo seed safety
+  ---
+  duration_ms: 2421.778887
+  type: 'suite'
+  ...
+# Subtest: server startup (real process)
+    # Subtest: startupCheck reports a healthy database as problem-free
+    ok 1 - startupCheck reports a healthy database as problem-free
+      ---
+      duration_ms: 35.11304
+      type: 'test'
+      ...
+    # Subtest: boots, answers /api/health, keeps owner routes closed, and shuts down cleanly
+    ok 2 - boots, answers /api/health, keeps owner routes closed, and shuts down cleanly
+      ---
+      duration_ms: 462.996148
+      type: 'test'
+      ...
+    # Subtest: refuses to start with the MySQL root account
+    ok 3 - refuses to start with the MySQL root account
+      ---
+      duration_ms: 290.747501
+      type: 'test'
+      ...
+    # Subtest: refuses to start with a weak production configuration
+    ok 4 - refuses to start with a weak production configuration
+      ---
+      duration_ms: 239.925987
+      type: 'test'
+      ...
+    # Subtest: refuses to start when database settings are missing, without printing secrets
+    ok 5 - refuses to start when database settings are missing, without printing secrets
+      ---
+      duration_ms: 248.903982
+      type: 'test'
+      ...
+    # Subtest: refuses to start when the database cannot be reached with the given account
+    ok 6 - refuses to start when the database cannot be reached with the given account
+      ---
+      duration_ms: 312.031265
+      type: 'test'
+      ...
+    # Subtest: refuses to start while migrations are pending or an applied one was changed
+    ok 7 - refuses to start while migrations are pending or an applied one was changed
+      ---
+      duration_ms: 618.326525
+      type: 'test'
+      ...
+    1..7
+ok 16 - server startup (real process)
+  ---
+  duration_ms: 2994.190777
+  type: 'suite'
+  ...
+# Subtest: configuration safety
+    # Subtest: accepts a valid development config
+    ok 1 - accepts a valid development config
+      ---
+      duration_ms: 4.459095
+      type: 'test'
+      ...
+    # Subtest: refuses a short session secret
+    ok 2 - refuses a short session secret
+      ---
+      duration_ms: 1.26641
+      type: 'test'
+      ...
+    # Subtest: refuses missing database settings
+    ok 3 - refuses missing database settings
+      ---
+      duration_ms: 0.557509
+      type: 'test'
+      ...
+    # Subtest: refuses the MySQL root account for the running app
+    ok 4 - refuses the MySQL root account for the running app
+      ---
+      duration_ms: 0.444676
+      type: 'test'
+      ...
+    # Subtest: refuses using one account for both public and owner access
+    ok 5 - refuses using one account for both public and owner access
+      ---
+      duration_ms: 0.198642
+      type: 'test'
+      ...
+    # Subtest: refuses wildcard and malformed CORS origins
+    ok 6 - refuses wildcard and malformed CORS origins
+      ---
+      duration_ms: 0.97262
+      type: 'test'
+      ...
+    # Subtest: accepts exact origins
+    ok 7 - accepts exact origins
+      ---
+      duration_ms: 0.904557
+      type: 'test'
+      ...
+    # Subtest: production: accepts a strong config
+    ok 8 - production: accepts a strong config
+      ---
+      duration_ms: 0.513278
+      type: 'test'
+      ...
+    # Subtest: production: requires secure cookies
+    ok 9 - production: requires secure cookies
+      ---
+      duration_ms: 0.440912
+      type: 'test'
+      ...
+    # Subtest: production: refuses placeholder secrets and passwords
+    ok 10 - production: refuses placeholder secrets and passwords
+      ---
+      duration_ms: 0.691551
+      type: 'test'
+      ...
+    # Subtest: production: refuses http CORS origins
+    ok 11 - production: refuses http CORS origins
+      ---
+      duration_ms: 0.361953
+      type: 'test'
+      ...
+    # Subtest: config error messages never contain secret values
+    ok 12 - config error messages never contain secret values
+      ---
+      duration_ms: 0.391787
+      type: 'test'
+      ...
+    1..12
+ok 17 - configuration safety
+  ---
+  duration_ms: 12.592077
+  type: 'suite'
+  ...
+# Subtest: SQL file splitter
+    # Subtest: handles DELIMITER blocks, strings with semicolons and comments
+    ok 1 - handles DELIMITER blocks, strings with semicolons and comments
+      ---
+      duration_ms: 0.720225
+      type: 'test'
+      ...
+    # Subtest: keeps escaped quotes inside strings
+    ok 2 - keeps escaped quotes inside strings
+      ---
+      duration_ms: 0.105189
+      type: 'test'
+      ...
+    # Subtest: ignores comment-only chunks
+    ok 3 - ignores comment-only chunks
+      ---
+      duration_ms: 0.10257
+      type: 'test'
+      ...
+    # Subtest: throws on unterminated strings
+    ok 4 - throws on unterminated strings
+      ---
+      duration_ms: 0.095419
+      type: 'test'
+      ...
+    1..4
+ok 18 - SQL file splitter
+  ---
+  duration_ms: 1.233955
+  type: 'suite'
+  ...
+# Subtest: input helpers
+    # Subtest: normalises Pakistani mobile numbers
+    ok 1 - normalises Pakistani mobile numbers
+      ---
+      duration_ms: 0.298484
+      type: 'test'
+      ...
+    # Subtest: masks phones
+    ok 2 - masks phones
+      ---
+      duration_ms: 0.135881
+      type: 'test'
+      ...
+    # Subtest: validates calendar dates
+    ok 3 - validates calendar dates
+      ---
+      duration_ms: 0.380205
+      type: 'test'
+      ...
+    # Subtest: converts Pakistan dates to UTC bounds (UTC+5)
+    ok 4 - converts Pakistan dates to UTC bounds (UTC+5)
+      ---
+      duration_ms: 0.169629
+      type: 'test'
+      ...
+    # Subtest: pkToday uses Pakistan time
+    ok 5 - pkToday uses Pakistan time
+      ---
+      duration_ms: 0.084536
+      type: 'test'
+      ...
+    # Subtest: toIso converts MySQL UTC strings
+    ok 6 - toIso converts MySQL UTC strings
+      ---
+      duration_ms: 0.18002
+      type: 'test'
+      ...
+    # Subtest: escapes LIKE wildcards
+    ok 7 - escapes LIKE wildcards
+      ---
+      duration_ms: 0.175441
+      type: 'test'
+      ...
+    # Subtest: pageClause accepts only small positive integers
+    ok 8 - pageClause accepts only small positive integers
+      ---
+      duration_ms: 0.192736
+      type: 'test'
+      ...
+    1..8
+ok 19 - input helpers
+  ---
+  duration_ms: 1.939827
+  type: 'suite'
+  ...
+# Subtest: database error mapping
+    # Subtest: maps business-rule codes to safe HTTP errors
+    ok 1 - maps business-rule codes to safe HTTP errors
+      ---
+      duration_ms: 0.328241
+      type: 'test'
+      ...
+    1..1
+ok 20 - database error mapping
+  ---
+  duration_ms: 0.433598
+  type: 'suite'
+  ...
+# Subtest: request schemas reject manipulation
+    # Subtest: accepts a valid order and normalises the phone
+    ok 1 - accepts a valid order and normalises the phone
+      ---
+      duration_ms: 1.946062
+      type: 'test'
+      ...
+    # Subtest: rejects: client price
+    ok 2 - rejects: client price
+      ---
+      duration_ms: 0.272185
+      type: 'test'
+      ...
+    # Subtest: rejects: client total
+    ok 3 - rejects: client total
+      ---
+      duration_ms: 0.120406
+      type: 'test'
+      ...
+    # Subtest: rejects: client status
+    ok 4 - rejects: client status
+      ---
+      duration_ms: 0.094485
+      type: 'test'
+      ...
+    # Subtest: rejects: extra customer field
+    ok 5 - rejects: extra customer field
+      ---
+      duration_ms: 0.179744
+      type: 'test'
+      ...
+    # Subtest: rejects: zero qty
+    ok 6 - rejects: zero qty
+      ---
+      duration_ms: 0.19216
+      type: 'test'
+      ...
+    # Subtest: rejects: fraction qty
+    ok 7 - rejects: fraction qty
+      ---
+      duration_ms: 0.153862
+      type: 'test'
+      ...
+    # Subtest: rejects: string qty
+    ok 8 - rejects: string qty
+      ---
+      duration_ms: 0.15157
+      type: 'test'
+      ...
+    # Subtest: rejects: no items
+    ok 9 - rejects: no items
+      ---
+      duration_ms: 0.225653
+      type: 'test'
+      ...
+    # Subtest: rejects: too many items
+    ok 10 - rejects: too many items
+      ---
+      duration_ms: 0.362135
+      type: 'test'
+      ...
+    # Subtest: rejects: bad phone
+    ok 11 - rejects: bad phone
+      ---
+      duration_ms: 0.196207
+      type: 'test'
+      ...
+    # Subtest: rejects: control char
+    ok 12 - rejects: control char
+      ---
+      duration_ms: 0.200196
+      type: 'test'
+      ...
+    # Subtest: rejects: huge qty
+    ok 13 - rejects: huge qty
+      ---
+      duration_ms: 0.131327
+      type: 'test'
+      ...
+    # Subtest: rejects: array body
+    ok 14 - rejects: array body
+      ---
+      duration_ms: 0.068618
+      type: 'test'
+      ...
+    1..14
+ok 21 - request schemas reject manipulation
+  ---
+  duration_ms: 4.824817
+  type: 'suite'
+  ...
+# Subtest: log path masking
+    # Subtest: hides order tokens and anything token-like, keeps ordinary paths
+    ok 1 - hides order tokens and anything token-like, keeps ordinary paths
+      ---
+      duration_ms: 0.337539
+      type: 'test'
+      ...
+    1..1
+ok 22 - log path masking
+  ---
+  duration_ms: 0.414846
+  type: 'suite'
+  ...
+1..22
+# tests 207
+# suites 44
+# pass 207
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 44160.930117

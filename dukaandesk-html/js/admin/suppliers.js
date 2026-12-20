@@ -1,0 +1,10 @@
+Admin.views.suppliers = function () {
+  const recs = id => DB.purchases.filter(p => p.supplierId === id);
+  Admin.main.innerHTML = Admin.head('Suppliers', '', '<button class="btn btn--ghost" id="po">Record purchase</button><button class="btn btn--blue" id="add">Add supplier</button>') +
+    Admin.table(['Supplier', 'Contact', 'Phone', 'City', 'Supplies', '#Purchases', ''], DB.suppliers.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.contact)}</td><td>${esc(s.phone)}</td><td>${esc(s.city)}</td><td>${esc(s.supplies)}</td><td class="num">${recs(s.id).length}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn btn--ghost btn--sm" data-r="${s.id}">Records</button><button class="btn btn--ghost btn--sm" data-e="${s.id}">Edit</button><button class="btn btn--ghost btn--sm" data-x="${s.id}">Delete</button></div></td></tr>`), 'No suppliers yet.');
+  $('#add').onclick = () => Forms.supplier(); $('#po').onclick = () => Forms.purchase();
+  Admin.main.onclick = e => { const g = k => e.target.closest(`[data-${k}]`)?.dataset[k], s = id => DB.suppliers.find(x => x.id === id);
+    if (g('e')) Forms.supplier(s(g('e')));
+    if (g('x')) { const x = s(g('x')); confirmBox('Delete supplier?', `${x.name} will be removed. Past purchase records stay in your expenses.`, 'Delete', () => { DB.suppliers = DB.suppliers.filter(y => y.id !== x.id); save(); toast('Supplier deleted'); Admin.render(); }); }
+    if (g('r')) { const x = s(g('r')), rs = recs(x.id); modal(`${x.name}: purchase records`, rs.length ? rs.map(p => `<div class="li" style="align-items:start"><span><strong>${p.id}</strong> · ${fmtDate(p.date)} <span class="tag Received">${p.status}</span><br><small>${p.items.map(i => `${i.qty}× ${esc(prod(i.productId)?.name.split(' — ')[0] || 'item')} @ ${pkr(i.cost)}`).join(', ')}</small></span><strong>${pkr(p.total)}</strong></div>`).join('') : '<p>No purchases recorded yet.</p>', [{ label: 'Record purchase', cls: 'btn--ghost', onClick: () => { setTimeout(() => Forms.purchase(x), 0); } }, { label: 'Close' }]); } };
+};

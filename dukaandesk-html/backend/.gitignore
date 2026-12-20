@@ -1,0 +1,15 @@
+# secrets and private files: never commit or zip these
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sql.gz
+*.dump
+dukaandesk-*.sql
+backups/
+# logs (can contain customer-related data)
+logs/
+*.log
+node_modules/
+coverage/

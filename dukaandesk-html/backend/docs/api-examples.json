@@ -1,0 +1,492 @@
+[
+  {
+    "title": "List products (public)",
+    "request": {
+      "method": "GET",
+      "url": "/api/public/products?category=clothing&limit=2",
+      "auth": "none (public)"
+    },
+    "status": 200,
+    "response": {
+      "data": [
+        {
+          "id": 6,
+          "sku": "CLT-006",
+          "name": "Beige Short Kurta with Shalwar and Maroon Dupatta",
+          "category": "Clothing",
+          "categorySlug": "clothing",
+          "description": "Beige short kurta with maroon neckline embroidery, matching shalwar and a maroon dupatta.",
+          "price": 5990,
+          "image": "images/products/clothing/cl6.jpg",
+          "inStock": true,
+          "unitsLeft": null
+        },
+        {
+          "id": 4,
+          "sku": "CLT-004",
+          "name": "Brown Embroidered Kurta, Palazzo and Dupatta Set",
+          "category": "Clothing",
+          "categorySlug": "clothing",
+          "description": "Chocolate brown set with gold embroidery on the neckline and palazzo hem, finished with an organza dupatta.",
+          "price": 9990,
+          "image": "images/products/clothing/cl4.jpg",
+          "inStock": true,
+          "unitsLeft": null
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 2,
+        "total": 11
+      }
+    }
+  },
+  {
+    "title": "One product (public)",
+    "request": {
+      "method": "GET",
+      "url": "/api/public/products/1",
+      "auth": "none (public)"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "id": 1,
+        "sku": "CLT-001",
+        "name": "Embroidered Maroon 3-Piece Suit",
+        "category": "Clothing",
+        "categorySlug": "clothing",
+        "description": "Maroon shirt with floral embroidery and a cutwork border, matching trousers and a cream dupatta.",
+        "price": 7490,
+        "image": "images/products/clothing/cl1.jpg",
+        "inStock": true,
+        "unitsLeft": null,
+        "images": [
+          "images/products/clothing/cl1.jpg"
+        ]
+      }
+    }
+  },
+  {
+    "title": "Place a COD order",
+    "request": {
+      "method": "POST",
+      "url": "/api/public/orders",
+      "auth": "none (public)",
+      "body": {
+        "customer": {
+          "name": "Ayesha Khan",
+          "phone": "0321-4455667",
+          "city": "Karachi",
+          "address": "Block 7, Gulshan-e-Iqbal"
+        },
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 1
+          },
+          {
+            "productId": 2,
+            "quantity": 2
+          }
+        ]
+      }
+    },
+    "status": 201,
+    "response": {
+      "data": {
+        "orderNumber": "DD-1043",
+        "publicToken": "7a54ae42ec5e7457f7f8bdbc5364672a",
+        "subtotal": 21470,
+        "deliveryFee": 0,
+        "total": 21470
+      }
+    }
+  },
+  {
+    "title": "Order rejected: client tries to set a price",
+    "request": {
+      "method": "POST",
+      "url": "/api/public/orders",
+      "auth": "none (public)",
+      "body": {
+        "customer": {
+          "name": "Ayesha Khan",
+          "phone": "0321-4455667",
+          "city": "Karachi",
+          "address": "Block 7, Gulshan-e-Iqbal"
+        },
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 1,
+            "price": 1
+          }
+        ]
+      }
+    },
+    "status": 400,
+    "response": {
+      "error": {
+        "code": "VALIDATION_FAILED",
+        "message": "Some fields are invalid",
+        "requestId": "85113c12-db8c-420f-a4ca-72af7206f381",
+        "details": [
+          {
+            "field": "items.0",
+            "message": "Unrecognized key: \"price\""
+          }
+        ]
+      }
+    }
+  },
+  {
+    "title": "Order confirmation by secret token",
+    "request": {
+      "method": "GET",
+      "url": "/api/public/orders/7a54ae42ec5e7457f7f8bdbc5364672a",
+      "auth": "none (public)"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "orderNumber": "DD-1043",
+        "status": "pending",
+        "placedAt": "2026-12-12T12:59:06Z",
+        "paymentMethod": "cod",
+        "customer": {
+          "name": "Ayesha Khan",
+          "phoneMasked": "0321****667",
+          "city": "Karachi",
+          "address": "Block 7, Gulshan-e-Iqbal"
+        },
+        "items": [
+          {
+            "name": "Embroidered Maroon 3-Piece Suit",
+            "sku": "CLT-001",
+            "quantity": 1,
+            "unitPrice": 7490,
+            "lineTotal": 7490
+          },
+          {
+            "name": "Teal Printed 3-Piece Suit with Embroidered Neckline",
+            "sku": "CLT-002",
+            "quantity": 2,
+            "unitPrice": 6990,
+            "lineTotal": 13980
+          }
+        ],
+        "subtotal": 21470,
+        "deliveryFee": 0,
+        "total": 21470
+      }
+    }
+  },
+  {
+    "title": "Guessing an order number does not work",
+    "request": {
+      "method": "GET",
+      "url": "/api/public/orders/DD-1043",
+      "auth": "none (public)"
+    },
+    "status": 404,
+    "response": {
+      "error": {
+        "code": "NOT_FOUND",
+        "message": "Order not found",
+        "requestId": "5010d4cf-5e53-4646-9b9e-2ee2f8d85487"
+      }
+    }
+  },
+  {
+    "title": "Owner endpoint without a session",
+    "request": {
+      "method": "GET",
+      "url": "/api/owner/products",
+      "auth": "none"
+    },
+    "status": 401,
+    "response": {
+      "error": {
+        "code": "UNAUTHENTICATED",
+        "message": "Authentication required",
+        "requestId": "a135e6f2-6364-48a7-b794-9c55690c65b6"
+      }
+    }
+  },
+  {
+    "title": "List orders",
+    "request": {
+      "method": "GET",
+      "url": "/api/owner/orders?status=pending&limit=1",
+      "auth": "owner session + X-CSRF-Token"
+    },
+    "status": 200,
+    "response": {
+      "data": [
+        {
+          "id": 15,
+          "orderNumber": "DD-1043",
+          "status": "pending",
+          "customerId": 1,
+          "customer": {
+            "name": "Ayesha Khan",
+            "phone": "03214455667",
+            "email": null,
+            "city": "Karachi",
+            "address": "Block 7, Gulshan-e-Iqbal"
+          },
+          "paymentMethod": "cod",
+          "createdVia": "storefront",
+          "subtotal": 21470,
+          "deliveryFee": 0,
+          "total": 21470,
+          "itemCount": 3,
+          "cancelReason": null,
+          "placedAt": "2026-12-12T12:59:06Z",
+          "completedAt": null,
+          "cancelledAt": null
+        }
+      ],
+      "meta": {
+        "page": 1,
+        "limit": 1,
+        "total": 3
+      }
+    }
+  },
+  {
+    "title": "Cancel an order (stock returns)",
+    "request": {
+      "method": "POST",
+      "url": "/api/owner/orders/15/status",
+      "auth": "owner session + X-CSRF-Token",
+      "body": {
+        "status": "cancelled",
+        "note": "Customer changed mind"
+      }
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "id": 15,
+        "orderNumber": "DD-1043",
+        "status": "cancelled",
+        "customerId": 1,
+        "customer": {
+          "name": "Ayesha Khan",
+          "phone": "03214455667",
+          "email": null,
+          "city": "Karachi",
+          "address": "Block 7, Gulshan-e-Iqbal"
+        },
+        "paymentMethod": "cod",
+        "createdVia": "storefront",
+        "subtotal": 21470,
+        "deliveryFee": 0,
+        "total": 21470,
+        "itemCount": 3,
+        "cancelReason": "Customer changed mind",
+        "placedAt": "2026-12-12T12:59:06Z",
+        "completedAt": null,
+        "cancelledAt": "2026-12-12T12:59:06Z",
+        "items": [
+          {
+            "productId": 1,
+            "sku": "CLT-001",
+            "name": "Embroidered Maroon 3-Piece Suit",
+            "quantity": 1,
+            "unitPrice": 7490,
+            "unitCost": 5100,
+            "lineTotal": 7490,
+            "image": "images/products/clothing/cl1.jpg"
+          },
+          {
+            "productId": 2,
+            "sku": "CLT-002",
+            "name": "Teal Printed 3-Piece Suit with Embroidered Neckline",
+            "quantity": 2,
+            "unitPrice": 6990,
+            "unitCost": 4700,
+            "lineTotal": 13980,
+            "image": "images/products/clothing/cl2.jpg"
+          }
+        ]
+      }
+    }
+  },
+  {
+    "title": "Cancel again is refused",
+    "request": {
+      "method": "POST",
+      "url": "/api/owner/orders/15/status",
+      "auth": "owner session + X-CSRF-Token",
+      "body": {
+        "status": "cancelled"
+      }
+    },
+    "status": 409,
+    "response": {
+      "error": {
+        "code": "STATUS_NOT_ALLOWED",
+        "message": "This order status change is not allowed",
+        "requestId": "e846ce28-fdbe-4935-9667-86050481dd19"
+      }
+    }
+  },
+  {
+    "title": "Record a walk-in sale",
+    "request": {
+      "method": "POST",
+      "url": "/api/owner/sales",
+      "auth": "owner session + X-CSRF-Token",
+      "body": {
+        "paymentMethod": "cash",
+        "items": [
+          {
+            "productId": 3,
+            "quantity": 1
+          }
+        ]
+      }
+    },
+    "status": 201,
+    "response": {
+      "data": {
+        "id": 13,
+        "saleNumber": "S-311",
+        "paymentMethod": "cash",
+        "total": 8950,
+        "itemCount": 1,
+        "soldAt": "2026-12-12T12:59:06Z",
+        "voided": false,
+        "voidedAt": null,
+        "voidReason": null,
+        "recordedBy": "Test Owner",
+        "items": [
+          {
+            "productId": 3,
+            "sku": "CLT-003",
+            "name": "Printed Winter Suit with Shawl Dupatta, Charcoal",
+            "quantity": 1,
+            "unitPrice": 8950,
+            "unitCost": 6200,
+            "lineTotal": 8950
+          }
+        ]
+      }
+    }
+  },
+  {
+    "title": "Stock adjustment below zero is refused",
+    "request": {
+      "method": "POST",
+      "url": "/api/owner/inventory/3/adjust",
+      "auth": "owner session + X-CSRF-Token",
+      "body": {
+        "delta": -100000,
+        "reason": "Test below zero"
+      }
+    },
+    "status": 409,
+    "response": {
+      "error": {
+        "code": "INSUFFICIENT_STOCK",
+        "message": "Stock cannot go below zero",
+        "requestId": "f0eb2f51-e81a-47ba-8970-0c0284212ff0"
+      }
+    }
+  },
+  {
+    "title": "Record a supplier purchase",
+    "request": {
+      "method": "POST",
+      "url": "/api/owner/purchases",
+      "auth": "owner session + X-CSRF-Token",
+      "body": {
+        "supplierId": 1,
+        "date": "2026-12-12",
+        "items": [
+          {
+            "productId": 3,
+            "quantity": 5,
+            "unitCost": 400
+          }
+        ]
+      }
+    },
+    "status": 201,
+    "response": {
+      "data": {
+        "id": 4,
+        "poNumber": "PO-105",
+        "supplierId": 1,
+        "supplier": "Gul Ahmed Wholesale Traders",
+        "date": "2026-12-12",
+        "status": "received",
+        "total": 2000,
+        "itemCount": 5,
+        "expenseId": 10,
+        "createdAt": "2026-12-12T12:59:06Z",
+        "items": [
+          {
+            "productId": 3,
+            "sku": "CLT-003",
+            "name": "Printed Winter Suit with Shawl Dupatta, Charcoal",
+            "quantity": 5,
+            "unitCost": 400,
+            "lineTotal": 2000
+          }
+        ]
+      }
+    }
+  },
+  {
+    "title": "Financial summary",
+    "request": {
+      "method": "GET",
+      "url": "/api/owner/reports/summary?from=2020-01-01&to=2026-12-13",
+      "auth": "owner session + X-CSRF-Token"
+    },
+    "status": 200,
+    "response": {
+      "data": {
+        "from": "2020-01-01",
+        "to": "2026-12-13",
+        "currency": "PKR",
+        "revenue": {
+          "itemsRevenue": 141690,
+          "onlineItemsRevenue": 91370,
+          "walkInRevenue": 50320,
+          "deliveryFeesCollected": 500
+        },
+        "orderValue": {
+          "nonCancelledOrderValue": 116109,
+          "openOrderValueBookedInPeriod": 24239,
+          "currentOpenOrders": {
+            "count": 4,
+            "value": 24239
+          }
+        },
+        "cancelledOrders": {
+          "count": 2,
+          "value": 26470
+        },
+        "profit": {
+          "cogs": 96750,
+          "grossProfit": 44940,
+          "operatingExpenses": 107300,
+          "netProfit": -62360,
+          "netProfitInclDeliveryFees": -61860
+        },
+        "cashFlow": {
+          "cashIn": 142190,
+          "operatingExpenses": 107300,
+          "stockPurchases": 191000,
+          "cashOut": 298300,
+          "netCashFlow": -156110
+        }
+      }
+    }
+  }
+]

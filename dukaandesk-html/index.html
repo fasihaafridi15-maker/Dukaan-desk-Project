@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DukaanDesk — Smart Store &amp; Business Management Platform</title>
+<meta name="description" content="Your shop. Your orders. Your business, all in one place. Built for Pakistan's small shops.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body class="lp">
+<div class="intro" id="intro" role="dialog" aria-label="DukaanDesk introduction">
+  <div class="ascii-bg"><canvas class="ascii" id="introAscii"></canvas></div>
+  <span class="intro-tag">Smart Store &amp; Business Management · Pakistan</span>
+  <button class="intro-skip" id="introSkip" type="button">Skip intro</button>
+  <div class="intro-copy"><h1>Dukaan<br><i>Desk</i></h1><p>Your shop. Your orders. Your business, all in one place.</p><button type="button" class="fuse-host" id="introFuse" data-label="Light the fuse to enter"></button></div>
+</div>
+
+<header class="lp-nav"><a href="index.html" class="logo">Dukaan<i>Desk</i></a>
+  <nav aria-label="Main"><a href="#features">Features</a><a href="store.html">Storefront</a><a href="#about">About</a></nav>
+  <div class="lp-nav-r"><a class="signin" href="login.html">Sign in</a><a class="btn btn--blue btn--sm" href="register.html">Get started</a>
+    <button class="burger" id="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><span></span><span></span><span></span></button></div></header>
+<nav class="drawer" id="drawer" aria-label="Mobile" aria-hidden="true"><a href="#features">Features</a><a href="store.html">Storefront</a><a href="#about">About</a><a href="login.html">Sign in</a><a href="register.html">Get started</a></nav>
+
+<main>
+<section class="lp-hero"><div class="hero-ascii"><canvas class="ascii" id="heroAscii"></canvas></div>
+  <h1>Your business deserves a better <em>workspace.</em></h1>
+  <div class="hero-sub"><p>Manage your shop, products, orders and everyday business operations from one connected platform.</p>
+    <div class="cta"><a class="btn btn--blue" href="register.html">Get started</a><a class="btn btn--outline-light" href="#features">Explore features</a></div></div></section>
+
+<section class="lp-strip" aria-label="What DukaanDesk does for your shop"><div class="tiles" id="tiles"></div>
+  <div class="strip-ctl"><span>Customize your experience by</span><div id="kindSeg"></div></div></section>
+
+<section class="lp-flipsec" id="features"><h2 class="lp-head"><small>What's inside</small>Everything behind the counter, in one place.</h2><div class="flips" id="flips"></div></section>
+
+<section class="lp-dark" id="about"><div class="trio" id="trio"></div>
+  <h2>Behind every dukaan is a different story.</h2><p>A lawn stall in Hyderabad, a grocery in Latifabad, an electronics counter in Saddar. DukaanDesk gives each of them an online shop and a workspace that fits in one pocket.</p><a class="tlink" href="store.html">See the demo store ›</a></section>
+
+<section class="lp-stock"><div><div class="bignum" id="bigNum" aria-hidden="true">0</div><ul class="lowlist" id="lowList" aria-label="Products running low"></ul></div>
+  <div><h2>Never learn you are out of stock from a customer.</h2><p id="lowText"></p></div></section>
+
+<section class="lp-ledger"><div><h2>Sales and expenses, kept honest.</h2><p>Rent, HESCO, salaries and stock purchases sit next to what you sold. At month end, profit is a page, not an evening.</p></div><div class="lines-l" id="ledger" aria-label="Expenses this month"></div></section>
+
+<section class="lp-ringsec"><h2 class="lp-head"><small>Shop by category</small>Browse the way your customers do.</h2><div class="ring" id="ring"></div></section>
+
+<section class="lp-showcase"><div class="show-top"><h2 class="lp-head"><small>Your storefront</small>Your own online shop, ready to sell.</h2><a class="btn" href="store.html">Open the demo store</a></div><div class="show-grid" id="showGrid"></div></section>
+
+<section class="lp-ai"><div><h2>Ask your shop a question.</h2><p>DeskAI reads the same products, orders and expenses as the rest of your workspace, then answers in plain language with the next step. It is one tool inside DukaanDesk, not the whole product.</p></div>
+  <div class="chat-demo" id="chatDemo" role="img" aria-label="Example DeskAI conversation about low stock"></div></section>
+
+<section class="lp-final"><div class="hero-ascii"><canvas class="ascii" id="finalAscii"></canvas></div><h2>Your shop. Your orders. Your business, all in one place.</h2><div class="fw"><button type="button" id="finalFuse" data-label="Light the fuse to get started"></button></div></section>
+</main>
+
+<footer class="lp-foot"><div class="foot-grid">
+  <div><strong>DukaanDesk</strong><p>Smart Store &amp; Business Management Platform, made for Pakistan's small shops and local retailers.</p></div>
+  <div><h4>Product</h4><ul><li><a href="#features">Features</a></li><li><a href="store.html">Demo storefront</a></li><li><a href="login.html">Shop owner sign in</a></li></ul></div>
+  <div><h4>Shop owners</h4><ul><li><a href="register.html">Create an account</a></li><li><a href="login.html">Sign in</a></li><li><a href="#about">How it works</a></li></ul></div>
+  <div><h4>Built in</h4><ul><li>Hyderabad, Sindh</li><li>Prices in PKR</li><li>Cash on Delivery</li></ul></div></div>
+  <div class="foot-base"><span>© 2026 DukaanDesk. Semester project, Phase 1 prototype.</span><span>All shops, people and figures shown are fictional demo data.</span></div></footer>
+
+<script src="js/catalog.js"></script><script src="js/common.js"></script><script src="js/effects.js"></script><script src="js/deskai/engine.js"></script><script src="js/landing.js"></script>
+</body></html>
